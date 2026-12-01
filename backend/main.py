@@ -5,8 +5,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session
 
 from database import get_session
+from routers import auth
+
 
 app = FastAPI()
+
+app.include_router(auth.router)
 
 
 @app.get("/")
