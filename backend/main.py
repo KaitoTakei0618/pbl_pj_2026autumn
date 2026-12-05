@@ -5,12 +5,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session
 
 from database import get_session
-from routers import auth
+from routers import auth, records
 
 
 app = FastAPI()
 
 app.include_router(auth.router)
+app.include_router(records.router)
 
 
 @app.get("/")
@@ -19,9 +20,13 @@ def root():
 
 
 @app.get("/db-check")
-def db_check(session: Session = Depends(get_session)):
+def db_check(
+    session: Session = Depends(get_session),
+):
     try:
-        result = session.exec(text("SELECT 1")).scalar_one()
+        result = session.exec(
+            text("SELECT 1")
+        ).scalar_one()
 
         return {
             "status": "ok",

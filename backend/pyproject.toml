@@ -7,10 +7,12 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.0",
     "fastapi>=0.142.2",
+    "pillow>=13.0.0",
     "psycopg2-binary>=2.9.13",
     "pwdlib[argon2]>=0.4.2",
     "pydantic[email]>=2.13.5",
     "pyjwt>=2.15.1",
+    "pypdf>=7.2.0",
     "python-multipart>=0.0.34",
     "sqlmodel>=0.0.47",
     "uvicorn>=0.54.0",
