@@ -6,6 +6,8 @@ import {
   useContext,
   useEffect,
   useState,
+  useCallback,
+  useMemo,
 } from "react";
 
 import type { ReactNode } from "react";
@@ -24,6 +26,7 @@ import {
 
 import { ApiError } from "../lib/api";
 
+
 interface AuthContextType {
   user: User | null;
   token: string | null;
@@ -39,11 +42,13 @@ interface AuthContextType {
   logout: () => void;
 }
 
+
 // 認証情報を共有するContext
 const AuthContext =
   createContext<AuthContextType | undefined>(
     undefined
   );
+
 
 // 認証状態を管理するProvider
 export function AuthProvider({
@@ -62,6 +67,7 @@ export function AuthProvider({
 
   const [authError, setAuthError] =
     useState<string | null>(null);
+
 
   // ページ再読み込み時の認証状態の復元
   useEffect(() => {
@@ -91,14 +97,14 @@ export function AuthProvider({
           err instanceof ApiError &&
           err.status === 401
         ) {
-          // 無効・期限切れのJWTを削除
           removeToken();
+
         } else {
-          // 通信障害の場合はJWTを削除しない
           setAuthError(
             "認証状態を確認できませんでした。"
           );
         }
+
       } finally {
         if (!cancelled) {
           setIsLoading(false);
@@ -111,41 +117,53 @@ export function AuthProvider({
     return () => {
       cancelled = true;
     };
+
   }, []);
 
+
   // ログイン処理
-  async function login(
-    email: string,
-    password: string
-  ): Promise<void> {
-    const response =
-      await loginUser(email, password);
+  const login = useCallback(
+    async (
+      email: string,
+      password: string
+    ): Promise<void> => {
 
-    const accessToken =
-      response.access_token;
+      const response =
+        await loginUser(email, password);
 
-    const currentUser =
-      await getCurrentUser(accessToken);
+      const accessToken =
+        response.access_token;
 
-    saveToken(accessToken);
+      const currentUser =
+        await getCurrentUser(accessToken);
 
-    setToken(accessToken);
-    setUser(currentUser);
-    setAuthError(null);
-  }
+      saveToken(accessToken);
+
+      setToken(accessToken);
+      setUser(currentUser);
+      setAuthError(null);
+
+    },
+    []
+  );
+
 
   // ログアウト処理
-  function logout(): void {
+  const logout = useCallback((): void => {
+
     removeToken();
 
     setToken(null);
     setUser(null);
     setAuthError(null);
-  }
 
-  return (
-    <AuthContext.Provider
-      value={{
+  }, []);
+
+
+  // Contextに渡すオブジェクトを安定化
+  const contextValue =
+    useMemo<AuthContextType>(
+      () => ({
         user,
         token,
         isLoading,
@@ -154,12 +172,27 @@ export function AuthProvider({
         authError,
         login,
         logout,
-      }}
+      }),
+      [
+        user,
+        token,
+        isLoading,
+        authError,
+        login,
+        logout,
+      ]
+    );
+
+
+  return (
+    <AuthContext.Provider
+      value={contextValue}
     >
       {children}
     </AuthContext.Provider>
   );
 }
+
 
 // 各コンポーネントから認証情報を取得
 export function useAuth(): AuthContextType {

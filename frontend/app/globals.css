@@ -2756,3 +2756,617 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================
+   Record Card Links
+========================= */
+
+.record-thumbnail-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.record-title-link {
+  display: block;
+
+  color: inherit;
+  text-decoration: none;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-title-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+
+/* =========================
+   Record Detail Page
+========================= */
+
+.record-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  width: 100%;
+  max-width: 1200px;
+
+  margin: 0 auto;
+}
+
+.record-back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+
+  transition:
+    color var(--transition);
+}
+
+.record-back-link:hover {
+  color: var(--foreground);
+}
+
+
+/* =========================
+   Record Detail Heading
+========================= */
+
+.record-detail-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.record-detail-heading h1 {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.record-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.record-detail-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* =========================
+   Record Viewer
+========================= */
+
+.record-viewer-card {
+  position: relative;
+
+  padding: 24px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-paper);
+}
+
+.record-viewer-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  min-height: 420px;
+  padding: 24px;
+
+  background: #eae4d8;
+  border-radius: var(--radius-md);
+
+  color: var(--faded-blue);
+  text-align: center;
+}
+
+.record-viewer-placeholder p {
+  max-width: 100%;
+
+  color: var(--foreground);
+  font-size: 14px;
+
+  overflow-wrap: anywhere;
+}
+
+.record-viewer-placeholder span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+
+/* =========================
+   Record Memo Section
+========================= */
+
+.record-memo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.record-memo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 120px;
+  padding: 24px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  color: var(--muted);
+  font-size: 13px;
+}
+
+
+/* =========================
+   Record Detail Responsive
+========================= */
+
+@media (max-width: 640px) {
+
+  .record-detail-page {
+    gap: 18px;
+  }
+
+  .record-detail-heading h1 {
+    font-size: 24px;
+  }
+
+  .record-detail-meta {
+    gap: 12px;
+    font-size: 11px;
+  }
+
+  .record-viewer-card {
+    padding: 12px;
+  }
+
+  .record-viewer-placeholder {
+    min-height: 280px;
+    padding: 16px;
+  }
+
+  .record-back-link {
+    font-size: 12px;
+  }
+}
+
+
+/* =========================
+   Image Viewer
+========================= */
+
+.image-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.viewer-viewport {
+  position: relative;
+
+  width: 100%;
+  height: clamp(320px, 65vh, 720px);
+
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  background: #eae4d8;
+  border-radius: var(--radius-md);
+
+  scrollbar-width: thin;
+  scrollbar-color: #b6ad9d #eae4d8;
+}
+
+.viewer-scroll-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: max-content;
+  height: max-content;
+
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.viewer-image-stage {
+  position: relative;
+
+  flex-shrink: 0;
+
+  user-select: none;
+}
+
+.viewer-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  max-width: none;
+  max-height: none;
+
+  object-fit: contain;
+
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+
+/* =========================
+   Viewer Loading / Error
+========================= */
+
+.viewer-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  width: 100%;
+  min-height: 100%;
+  padding: 24px;
+
+  color: var(--muted);
+  text-align: center;
+}
+
+.viewer-state p {
+  font-size: 13px;
+}
+
+.viewer-state button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+
+/* =========================
+   Viewer Toolbar
+========================= */
+
+.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 10px 12px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.viewer-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.viewer-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-width: 36px;
+  min-height: 36px;
+
+  padding: 8px;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  color: var(--foreground);
+  font-size: 12px;
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition);
+}
+
+.viewer-tool-button:hover:not(:disabled) {
+  background: #e3ddd2;
+}
+
+.viewer-tool-button.active {
+  background: #e3e9df;
+}
+
+.viewer-tool-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.viewer-zoom-value {
+  min-width: 55px;
+
+  color: var(--foreground);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.viewer-toolbar-divider {
+  width: 1px;
+  height: 24px;
+
+  background: var(--border);
+}
+
+
+/* =========================
+   Viewer File Information
+========================= */
+
+.viewer-file-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  padding: 0 4px;
+
+  color: var(--muted);
+  font-size: 11px;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   Viewer Responsive
+========================= */
+
+@media (max-width: 640px) {
+
+  .viewer-viewport {
+    height: clamp(260px, 50vh, 500px);
+  }
+
+  .image-viewer {
+    gap: 12px;
+  }
+
+  .viewer-toolbar {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .viewer-zoom-controls {
+    gap: 4px;
+  }
+
+  .viewer-tool-button {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 6px;
+    font-size: 11px;
+  }
+
+  .viewer-zoom-value {
+    min-width: 44px;
+    font-size: 12px;
+  }
+
+  .viewer-file-info {
+    font-size: 10px;
+  }
+}
+
+
+/* =========================
+   PDF Viewer
+========================= */
+
+.pdf-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.pdf-document {
+  flex-shrink: 0;
+}
+
+.viewer-pdf-stage {
+  position: relative;
+  flex-shrink: 0;
+
+  background: #ffffff;
+
+  user-select: none;
+}
+
+.viewer-pdf-stage .react-pdf__Page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.viewer-pdf-stage canvas {
+  display: block;
+
+  max-width: none;
+  max-height: none;
+}
+
+.pdf-render-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-width: 180px;
+  padding: 24px;
+
+  color: var(--muted);
+  font-size: 13px;
+}
+
+
+/* =========================
+   PDF Page Controls
+========================= */
+
+.pdf-page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  padding: 8px 12px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.pdf-page-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdf-page-input {
+  width: 64px;
+  height: 36px;
+
+  padding: 6px 8px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  color: var(--foreground);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  text-align: center;
+}
+
+.pdf-page-input:focus {
+  outline: 2px solid var(--faded-blue);
+  outline-offset: 2px;
+}
+
+.pdf-page-input::-webkit-inner-spin-button,
+.pdf-page-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pdf-page-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.pdf-page-total {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pdf-page-go {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+
+/* =========================
+   Current Memo Page
+========================= */
+
+.memo-current-page {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+
+/* =========================
+   PDF Viewer Responsive
+========================= */
+
+@media (max-width: 640px) {
+
+  .pdf-viewer {
+    gap: 12px;
+  }
+
+  .pdf-page-controls {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .pdf-page-form {
+    gap: 6px;
+  }
+
+  .pdf-page-input {
+    width: 48px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .pdf-page-total {
+    font-size: 12px;
+  }
+
+  .memo-current-page {
+    font-size: 11px;
+  }
+}
+
+/* PDF Viewer Layout Stabilization */
+
+.pdf-viewport {
+  scrollbar-gutter: stable both-edges;
+}

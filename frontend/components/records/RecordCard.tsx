@@ -7,6 +7,8 @@ import {
   useState,
 } from "react";
 
+import Link from "next/link";
+
 import {
   ImageIcon,
   FileText,
@@ -145,20 +147,33 @@ export default function RecordCard({
       }`}
     >
 
-      <RecordThumbnail
-        record={record}
-        token={token}
-      />
+      {/* サムネイルから詳細画面へ遷移 */}
+      <Link
+        href={`/records/${record.id}`}
+        className="record-thumbnail-link"
+        aria-label={`${record.title}の詳細を開く`}
+      >
+        <RecordThumbnail
+          record={record}
+          token={token}
+        />
+      </Link>
 
       <div className="record-card-body">
 
         <div className="record-card-heading">
 
+          {/* タイトルから詳細画面へ遷移 */}
           <h2
             className="record-card-title"
             title={record.title}
           >
-            {record.title}
+            <Link
+              href={`/records/${record.id}`}
+              className="record-title-link"
+            >
+              {record.title}
+            </Link>
           </h2>
 
           {(onEdit || onDelete) && (
