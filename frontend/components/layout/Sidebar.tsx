@@ -14,31 +14,32 @@ import {
 } from "lucide-react";
 
 import Logo from "../ui/Logo";
+import { useAuth } from "../../contexts/AuthContext";
 
-const navigation = [
+const navigationItems = [
   {
-    label: "ホーム",
     href: "/",
+    label: "ホーム",
     icon: House,
   },
   {
-    label: "記録一覧",
     href: "/records",
+    label: "記録一覧",
     icon: Images,
   },
   {
-    label: "アップロード",
     href: "/upload",
+    label: "アップロード",
     icon: Upload,
   },
   {
-    label: "共有",
     href: "/shared",
+    label: "共有",
     icon: Users,
   },
   {
-    label: "設定",
     href: "/settings",
+    label: "設定",
     icon: Settings,
   },
 ];
@@ -46,17 +47,18 @@ const navigation = [
 export default function Sidebar() {
   const pathname = usePathname();
 
+  const { user } = useAuth();
+
   return (
     <aside className="sidebar">
+
       <Logo />
 
       <div className="sidebar-divider" />
 
-      <nav
-        className="sidebar-nav"
-        aria-label="メインナビゲーション"
-      >
-        {navigation.map((item) => {
+      <nav className="sidebar-nav">
+
+        {navigationItems.map((item) => {
           const Icon = item.icon;
 
           const isActive =
@@ -72,35 +74,50 @@ export default function Sidebar() {
               key={item.href}
               href={item.href}
               className={
-                `sidebar-link ${
-                  isActive ? "active" : ""
-                }`
+                isActive
+                  ? "sidebar-link active"
+                  : "sidebar-link"
               }
               aria-current={
                 isActive ? "page" : undefined
               }
             >
-              <Icon size={20} strokeWidth={1.5} />
+
+              <Icon
+                size={21}
+                strokeWidth={1.5}
+              />
+
               <span>{item.label}</span>
+
             </Link>
           );
         })}
+
       </nav>
 
       <div className="sidebar-bottom">
+
         <div className="sidebar-divider" />
 
         <Link
-          href="/login"
-          className="sidebar-link"
+          href="/settings"
+          className="sidebar-link sidebar-user"
         >
+
           <CircleUserRound
-            size={22}
+            size={24}
             strokeWidth={1.5}
           />
-          <span>アカウント</span>
+
+          <span>
+            {user?.display_name ?? "アカウント"}
+          </span>
+
         </Link>
+
       </div>
+
     </aside>
   );
 }

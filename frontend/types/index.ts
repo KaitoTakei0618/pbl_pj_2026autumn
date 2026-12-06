@@ -25,3 +25,9 @@ export interface DbCheckResponse {
   status: string;
   result: number;
 }
+
+export interface UserCreate {
+  display_name: string;
+  email: string;
+  password: string;
+}
