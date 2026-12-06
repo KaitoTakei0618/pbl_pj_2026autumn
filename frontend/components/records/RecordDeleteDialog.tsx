@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -45,13 +44,21 @@ export default function RecordDeleteDialog({
     useState("");
 
 
+  // =========================
+  // 記録と関連データの一括削除
+  // =========================
+
   async function handleDelete() {
+
     if (loading) return;
 
     setError("");
     setLoading(true);
 
     try {
+
+      // バックエンド側で記録本体、
+      // メモ、添付画像、共有情報を一括削除
       await deleteRecord(
         record.id,
         token
@@ -64,23 +71,21 @@ export default function RecordDeleteDialog({
       if (err instanceof ApiError) {
 
         if (err.status === 401) {
+
           onUnauthorized();
+
           return;
         }
 
         if (err.status === 404) {
+
           setError(
-            "対象の記録が見つかりません。"
+            "対象の記録が見つからないか、削除する権限がありません。"
           );
+
           return;
         }
 
-        if (err.status === 409) {
-          setError(
-            "関連するメモや共有情報があるため、現在は削除できません。"
-          );
-          return;
-        }
       }
 
       setError(
@@ -88,12 +93,15 @@ export default function RecordDeleteDialog({
       );
 
     } finally {
+
       setLoading(false);
+
     }
   }
 
 
   return (
+
     <RecordDialog
       title="記録を削除しますか？"
       onClose={onClose}
@@ -103,14 +111,18 @@ export default function RecordDeleteDialog({
       <div className="record-delete-content">
 
         <div className="record-delete-icon">
+
           <TriangleAlert
             size={34}
             strokeWidth={1.5}
           />
+
         </div>
 
         <p className="record-delete-description">
+
           以下の記録を削除します。
+
         </p>
 
         <div className="record-delete-target">
@@ -123,18 +135,44 @@ export default function RecordDeleteDialog({
 
         </div>
 
+        <p className="record-delete-description">
+
+          記録本体と、関連するすべてのメモ、
+          マーカー、添付画像が削除されます。
+
+          <br />
+          <br />
+
+          PDFの場合は、すべてのページの
+          メモと添付画像が削除されます。
+
+          <br />
+          <br />
+
+          他のユーザーと共有している場合は、
+          共有情報も削除されます。
+
+        </p>
+
         <p className="record-delete-warning">
-          この操作は取り消せません。
+
+          削除したデータは元に戻せません。
+
         </p>
 
         {error && (
+
           <div
             className="record-dialog-error"
             role="alert"
           >
+
             <AlertCircle size={18} />
+
             {error}
+
           </div>
+
         )}
 
         <div className="record-dialog-actions">
@@ -146,7 +184,9 @@ export default function RecordDeleteDialog({
             disabled={loading}
             autoFocus
           >
+
             キャンセル
+
           </button>
 
           <button
@@ -155,20 +195,32 @@ export default function RecordDeleteDialog({
             onClick={handleDelete}
             disabled={loading}
           >
+
             {loading ? (
+
               <>
+
                 <LoaderCircle
                   size={18}
                   className="auth-spinner"
                 />
+
                 削除中...
+
               </>
+
             ) : (
+
               <>
+
                 <Trash2 size={16} />
+
                 削除する
+
               </>
+
             )}
+
           </button>
 
         </div>
@@ -176,5 +228,7 @@ export default function RecordDeleteDialog({
       </div>
 
     </RecordDialog>
+
   );
+
 }

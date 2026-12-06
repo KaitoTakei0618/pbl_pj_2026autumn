@@ -120,3 +120,17 @@ class MemoRead(BaseModel):
 
     created_at: datetime
     updated_at: datetime
+
+
+# =========================
+# Attachment schemas
+# =========================
+
+class AttachmentRead(BaseModel):
+    id: int
+    memo_id: int
+
+    file_name: str
+    mime_type: str
+
+    created_at: datetime
