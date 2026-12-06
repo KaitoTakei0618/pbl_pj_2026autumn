@@ -1,6 +1,7 @@
 
 import Sidebar from "../../components/layout/Sidebar";
 import Header from "../../components/layout/Header";
+import AuthGuard from "../../components/auth/AuthGuard";
 
 export default function MainLayout({
   children,
@@ -8,16 +9,24 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="app-shell">
-      <Sidebar />
+    <AuthGuard mode="protected">
 
-      <div className="app-content">
-        <Header />
+      <div className="app-shell">
 
-        <main className="page-content">
-          {children}
-        </main>
+        <Sidebar />
+
+        <div className="app-content">
+
+          <Header />
+
+          <main className="page-content">
+            {children}
+          </main>
+
+        </div>
+
       </div>
-    </div>
+
+    </AuthGuard>
   );
 }
