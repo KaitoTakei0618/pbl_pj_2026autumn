@@ -3,12 +3,12 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   Upload,
   AlertCircle,
   LoaderCircle,
-  CheckCircle2,
 } from "lucide-react";
 
 import FileDropzone from "../../../components/upload/FileDropzone";
@@ -23,9 +23,10 @@ import {
   getDefaultTitle,
 } from "../../../lib/fileValidation";
 
-import type { RecordData } from "../../../types";
 
 export default function UploadPage() {
+  const router = useRouter();
+
   const { token, logout } = useAuth();
 
   const [file, setFile] =
@@ -40,8 +41,6 @@ export default function UploadPage() {
   const [loading, setLoading] =
     useState(false);
 
-  const [uploadedRecord, setUploadedRecord] =
-    useState<RecordData | null>(null);
 
   // ファイル選択
   function handleFileSelect(
@@ -50,7 +49,6 @@ export default function UploadPage() {
     if (loading) return;
 
     setError("");
-    setUploadedRecord(null);
 
     const validationError =
       validateRecordFile(selectedFile);
@@ -67,6 +65,7 @@ export default function UploadPage() {
     );
   }
 
+
   // ファイル選択解除
   function handleRemoveFile() {
     if (loading) return;
@@ -74,8 +73,8 @@ export default function UploadPage() {
     setFile(null);
     setTitle("");
     setError("");
-    setUploadedRecord(null);
   }
+
 
   // アップロード
   async function handleSubmit(
@@ -86,7 +85,6 @@ export default function UploadPage() {
     if (loading) return;
 
     setError("");
-    setUploadedRecord(null);
 
     if (!file) {
       setError(
@@ -115,17 +113,11 @@ export default function UploadPage() {
     setLoading(true);
 
     try {
-      const record = await uploadRecord(
+      await uploadRecord(
         normalizedTitle,
         file,
         token
       );
-
-      setUploadedRecord(record);
-
-      // 成功後に入力内容を初期化
-      setFile(null);
-      setTitle("");
 
     } catch (err) {
       if (err instanceof ApiError) {
@@ -168,10 +160,15 @@ export default function UploadPage() {
           "通信に失敗しました。接続状況を確認してください。"
         );
       }
-    } finally {
+
       setLoading(false);
+      return;
     }
+
+    // アップロード成功後に記録一覧へ移動
+    router.replace("/records");
   }
+
 
   return (
     <div className="upload-page fade-in">
@@ -239,31 +236,6 @@ export default function UploadPage() {
             <AlertCircle size={20} />
 
             <span>{error}</span>
-          </div>
-        )}
-
-        {uploadedRecord && (
-          <div
-            className="upload-success"
-            role="status"
-          >
-
-            <CheckCircle2 size={24} />
-
-            <div>
-              <p>
-                アップロードが完了しました。
-              </p>
-
-              <span>
-                {uploadedRecord.title}
-                {" · "}
-                {uploadedRecord.file_type === "pdf"
-                  ? `${uploadedRecord.page_count}ページ`
-                  : "画像"}
-              </span>
-            </div>
-
           </div>
         )}
 
