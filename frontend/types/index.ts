@@ -31,3 +31,70 @@ export interface UserCreate {
   email: string;
   password: string;
 }
+// =========================
+// Memo types
+// =========================
+
+export interface MemoData {
+  id: number;
+  record_id: number;
+  page_number: number;
+  slot: number;
+
+  x_norm: number;
+  y_norm: number;
+
+  title: string;
+  content: string;
+
+  created_at: string;
+  updated_at: string;
+}
+
+
+export interface MemoCreate {
+  page_number: number;
+
+  x_norm: number;
+  y_norm: number;
+
+  title: string;
+  content: string;
+}
+
+
+export interface MemoUpdate {
+  title?: string;
+  content?: string;
+}
+
+
+export interface MarkerPosition {
+  x_norm: number;
+  y_norm: number;
+}
+// =========================
+// Viewer marker types
+// =========================
+
+export interface ViewerMarkerProps {
+  memos: MemoData[];
+
+  showMarkers: boolean;
+
+  placingMarker: boolean;
+
+  selectedMemoId: number | null;
+
+  pendingPosition: MarkerPosition | null;
+
+  onMarkerClick: (
+    memo: MemoData
+  ) => void;
+
+  onPositionSelect: (
+    position: MarkerPosition
+  ) => void;
+
+  onToggleMarkers: () => void;
+}

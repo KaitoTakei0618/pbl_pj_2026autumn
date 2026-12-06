@@ -3370,3 +3370,1435 @@ textarea:focus-visible {
 .pdf-viewport {
   scrollbar-gutter: stable both-edges;
 }
+/* =========================
+   Memo marker layer
+   ========================= */
+
+.marker-layer {
+  position: absolute;
+  inset: 0;
+
+  z-index: 5;
+
+  pointer-events: none;
+}
+
+
+.marker-layer-placing {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+
+/* =========================
+   Memo marker
+   ========================= */
+
+.memo-marker {
+  position: absolute;
+
+  width: 30px;
+  height: 30px;
+
+  padding: 0;
+
+  transform: translate(-50%, -50%);
+
+  border: 2px solid rgba(255, 244, 207, 0.95);
+  border-radius: 50%;
+
+  background: rgba(255, 244, 207, 0.45);
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.18);
+
+  cursor: pointer;
+
+  pointer-events: auto;
+
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+
+.memo-marker:hover {
+  background: rgba(255, 244, 207, 0.7);
+
+  transform:
+    translate(-50%, -50%)
+    scale(1.12);
+}
+
+
+.memo-marker-active {
+  background: rgba(255, 244, 207, 0.8);
+
+  box-shadow:
+    0 0 0 6px rgba(255, 244, 207, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+
+.memo-marker-pending {
+  border-style: dashed;
+
+  background: rgba(255, 244, 207, 0.4);
+
+  pointer-events: none;
+}
+
+
+.marker-layer-placing .memo-marker {
+  pointer-events: none;
+}
+
+
+.memo-marker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* =========================
+   Memo list
+   ========================= */
+
+.memo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+
+.memo-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+
+.memo-list-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+
+/* メモ追加ボタン */
+
+.memo-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 10px 16px;
+
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
+
+  background: var(--primary);
+  color: var(--surface);
+
+  font-family: inherit;
+  font-size: 13px;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+
+.memo-add-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+
+.memo-add-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+.memo-add-button-active {
+  background: var(--surface);
+  color: var(--primary);
+}
+
+
+.memo-add-button-active:hover:not(:disabled) {
+  background: var(--background);
+}
+
+
+/* メモ一覧 */
+
+.memo-list-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 16px;
+}
+
+
+.memo-list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 120px;
+
+  padding: 20px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+  color: var(--foreground);
+
+  font-family: inherit;
+  text-align: left;
+
+  box-shadow: var(--shadow-paper);
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+
+.memo-list-card:hover {
+  border-color: var(--accent);
+
+  transform: translateY(-2px);
+}
+
+
+.memo-list-card-active {
+  border-color: var(--accent);
+
+  box-shadow:
+    0 0 0 2px rgba(183, 123, 100, 0.2);
+}
+
+
+.memo-list-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+}
+
+
+.memo-list-card-heading svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+
+.memo-list-card-heading h3 {
+  overflow: hidden;
+
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.memo-list-card p {
+  display: -webkit-box;
+
+  overflow: hidden;
+
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 13px;
+  line-height: 1.8;
+
+  overflow-wrap: anywhere;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+
+/* 読み込み・空状態 */
+
+.memo-list-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-height: 140px;
+
+  padding: 24px;
+
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+
+  color: var(--muted);
+
+  text-align: center;
+}
+
+
+.memo-list-state p {
+  margin: 0;
+  font-size: 13px;
+}
+
+
+@media (max-width: 768px) {
+
+  .memo-list-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+/* =========================
+   Marker placement notice
+   ========================= */
+
+.marker-placement-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  padding: 16px 20px;
+
+  border: 1px solid var(--old-film);
+  border-radius: var(--radius-md);
+
+  background: #f5ead5;
+
+  color: var(--foreground);
+}
+
+
+.marker-placement-notice strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+.marker-placement-notice p {
+  margin: 6px 0 0;
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+
+/* =========================
+   Marker position preview
+   ========================= */
+
+.marker-position-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 16px 20px;
+
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+}
+
+
+.marker-position-preview strong {
+  font-size: 14px;
+}
+
+
+.marker-position-preview p {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 13px;
+}
+
+
+/* =========================
+   Memo section heading
+   ========================= */
+
+.record-memo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+}
+
+
+.record-memo-heading h2 {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+
+.record-memo-heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+
+/* =========================
+   Selected memo preview
+   暫定表示
+   ========================= */
+
+.memo-selection-preview {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+
+  padding: 24px;
+
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+
+  box-shadow: var(--shadow-paper);
+}
+
+
+.memo-selection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+}
+
+
+.memo-selection-heading h3 {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 18px;
+
+  overflow-wrap: anywhere;
+}
+
+
+.memo-selection-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: var(--radius-sm);
+
+  background: transparent;
+  color: var(--muted);
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+
+.memo-selection-close:hover {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+
+.memo-selection-content {
+  font-size: 14px;
+  line-height: 1.9;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   Memo create dialog
+   ========================= */
+
+.memo-create-dialog {
+  position: fixed;
+  inset: 0;
+
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+
+  margin: auto;
+  padding: 0;
+
+  overflow: auto;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  background: var(--surface);
+  color: var(--foreground);
+
+  box-shadow:
+    0 20px 70px rgba(30, 38, 32, 0.25);
+}
+
+
+.memo-create-dialog::backdrop {
+  background: rgba(30, 38, 32, 0.3);
+}
+
+
+/* =========================
+   Dialog header
+   ========================= */
+
+.memo-create-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 18px 24px;
+
+  background: var(--primary);
+  color: var(--surface);
+}
+
+
+.memo-create-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+
+.memo-create-heading h2 {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+
+.memo-create-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: var(--radius-sm);
+
+  background: transparent;
+  color: inherit;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+
+.memo-create-close:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+
+.memo-create-close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* =========================
+   Memo form
+   ========================= */
+
+.memo-create-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 22px;
+
+  padding: 24px;
+}
+
+
+.memo-create-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+
+.memo-create-label {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+
+.memo-create-label label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+.memo-create-required {
+  padding: 2px 6px;
+
+  border-radius: 4px;
+
+  background: #f1e1d6;
+  color: #925c48;
+
+  font-size: 10px;
+}
+
+
+.memo-create-field input,
+.memo-create-field textarea {
+  box-sizing: border-box;
+
+  width: 100%;
+
+  padding: 12px 14px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  outline: none;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+
+  transition: var(--transition);
+}
+
+
+.memo-create-field textarea {
+  min-height: 150px;
+
+  resize: vertical;
+}
+
+
+.memo-create-field input:focus,
+.memo-create-field textarea:focus {
+  border-color: var(--accent);
+
+  box-shadow:
+    0 0 0 3px rgba(183, 123, 100, 0.12);
+}
+
+
+.memo-create-field input::placeholder,
+.memo-create-field textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+
+.memo-create-field input:disabled,
+.memo-create-field textarea:disabled {
+  opacity: 0.65;
+}
+
+
+.memo-create-count {
+  align-self: flex-end;
+
+  color: var(--muted);
+
+  font-size: 11px;
+}
+
+
+/* =========================
+   Error message
+   ========================= */
+
+.memo-create-error {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  border: 1px solid rgba(169, 76, 69, 0.2);
+  border-radius: var(--radius-sm);
+
+  background: #f8e9e5;
+  color: var(--danger);
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+
+.memo-create-error svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================
+   Dialog actions
+   ========================= */
+
+.memo-create-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  padding-top: 16px;
+
+  border-top: 1px solid var(--border);
+}
+
+
+.memo-create-cancel,
+.memo-create-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 10px 20px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+
+.memo-create-cancel {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+
+.memo-create-cancel:hover:not(:disabled) {
+  background: var(--background);
+}
+
+
+.memo-create-save {
+  min-width: 110px;
+
+  border-color: var(--primary);
+
+  background: var(--primary);
+  color: var(--surface);
+}
+
+
+.memo-create-save:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+
+.memo-create-cancel:disabled,
+.memo-create-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+/* =========================
+   Responsive
+   ========================= */
+
+@media (max-width: 600px) {
+
+  .memo-create-dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .memo-create-header {
+    padding: 16px 18px;
+  }
+
+  .memo-create-form {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .memo-create-actions {
+    gap: 10px;
+  }
+
+  .memo-create-cancel,
+  .memo-create-save {
+    flex: 1;
+
+    padding: 10px 12px;
+  }
+
+}
+/* =========================
+   Floating memo window
+   ========================= */
+
+.memo-window {
+  position: fixed;
+
+  z-index: 40;
+
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  width: 360px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+  color: var(--foreground);
+
+  box-shadow:
+    0 12px 36px rgba(30, 38, 32, 0.2),
+    0 3px 10px rgba(30, 38, 32, 0.08);
+}
+
+
+/* ドラッグ中 */
+
+.memo-window-dragging {
+  box-shadow:
+    0 18px 42px rgba(30, 38, 32, 0.28);
+}
+
+
+/* =========================
+   Window header
+   ========================= */
+
+.memo-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  gap: 8px;
+
+  min-height: 48px;
+
+  padding: 8px 10px 8px 14px;
+
+  background: var(--primary);
+  color: var(--surface);
+
+  cursor: grab;
+
+  user-select: none;
+  -webkit-user-select: none;
+
+  touch-action: none;
+}
+
+
+.memo-window-dragging .memo-window-header {
+  cursor: grabbing;
+}
+
+
+.memo-window-header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+
+/* =========================
+   Window title
+   ========================= */
+
+.memo-window-heading {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+
+  gap: 9px;
+
+  min-width: 0;
+}
+
+
+.memo-window-heading svg {
+  flex-shrink: 0;
+}
+
+
+.memo-window-heading h3 {
+  overflow: hidden;
+
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.memo-window-grip {
+  flex-shrink: 0;
+
+  opacity: 0.45;
+}
+
+
+/* =========================
+   Window controls
+   ========================= */
+
+.memo-window-controls {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: 4px;
+}
+
+
+.memo-window-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: var(--radius-sm);
+
+  background: transparent;
+  color: inherit;
+
+  cursor: pointer;
+
+  transition:
+    background 150ms ease;
+}
+
+
+.memo-window-control:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+
+.memo-window-close:hover {
+  background: var(--danger);
+}
+
+
+.memo-window-control:focus-visible {
+  outline: 2px solid var(--old-film);
+  outline-offset: -2px;
+}
+
+
+/* =========================
+   Memo content
+   ========================= */
+
+.memo-window-body {
+  flex: 1;
+
+  min-height: 0;
+
+  overflow: auto;
+
+  padding: 22px;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    var(--border)
+    transparent;
+}
+
+
+.memo-window-content {
+  margin: 0;
+
+  color: var(--foreground);
+
+  font-size: 14px;
+  line-height: 1.9;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  user-select: text;
+}
+
+
+.memo-window-empty {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 13px;
+  font-style: italic;
+}
+
+
+/* =========================
+   Window footer
+   ========================= */
+
+.memo-window-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  flex-shrink: 0;
+
+  padding: 12px 18px;
+
+  border-top: 1px solid var(--border);
+
+  background: var(--background);
+}
+
+
+.memo-window-footer span {
+  color: var(--muted);
+
+  font-size: 11px;
+}
+
+
+/* =========================
+   Minimized window
+   ========================= */
+
+.memo-window-minimized {
+  box-shadow:
+    0 5px 18px rgba(30, 38, 32, 0.18);
+}
+
+
+/* =========================
+   Responsive
+   ========================= */
+
+@media (max-width: 600px) {
+
+  .memo-window-header {
+    padding: 8px 10px;
+  }
+
+  .memo-window-heading h3 {
+    font-size: 13px;
+  }
+
+  .memo-window-body {
+    padding: 16px;
+  }
+
+  .memo-window-grip {
+    display: none;
+  }
+
+}
+/* =========================
+   Memo window actions
+   ========================= */
+
+.memo-window-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  gap: 10px;
+
+  padding: 12px 18px;
+
+  border-top: 1px solid var(--border);
+
+  background: var(--surface);
+}
+
+
+.memo-window-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 36px;
+
+  padding: 8px 14px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  background: transparent;
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+
+.memo-window-action-button:hover:not(:disabled) {
+  background: var(--background);
+}
+
+
+.memo-window-delete-button {
+  border-color: rgba(169, 76, 69, 0.25);
+
+  color: var(--danger);
+}
+
+
+.memo-window-delete-button:hover:not(:disabled) {
+  background: #f8e9e5;
+}
+
+
+.memo-window-action-button:disabled,
+.memo-window-control:disabled {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================
+   Memo edit mode
+   ========================= */
+
+.memo-window-edit-form {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+
+.memo-window-edit-form .memo-window-body {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+
+  min-height: 0;
+
+  overflow: auto;
+}
+
+
+.memo-window-editing .memo-window-header {
+  background: var(--primary-hover);
+}
+
+
+.memo-window-edit-form textarea {
+  min-height: 130px;
+}
+
+
+.memo-window-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  flex-shrink: 0;
+
+  gap: 10px;
+
+  padding: 14px 18px;
+
+  border-top: 1px solid var(--border);
+
+  background: var(--surface);
+}
+
+
+.memo-window-edit-actions .memo-create-cancel,
+.memo-window-edit-actions .memo-create-save {
+  min-width: 0;
+  min-height: 38px;
+
+  padding: 8px 14px;
+
+  font-size: 12px;
+}
+
+
+/* =========================
+   Memo delete dialog
+   ========================= */
+
+.memo-delete-dialog {
+  position: fixed;
+  inset: 0;
+
+  box-sizing: border-box;
+
+  width: min(420px, calc(100% - 32px));
+
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 0;
+
+  overflow: auto;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  background: var(--surface);
+  color: var(--foreground);
+
+  box-shadow:
+    0 20px 70px rgba(30, 38, 32, 0.25);
+}
+
+
+.memo-delete-dialog::backdrop {
+  background: rgba(30, 38, 32, 0.35);
+}
+
+
+.memo-delete-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 16px;
+
+  padding: 28px;
+
+  text-align: center;
+}
+
+
+.memo-delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  border-radius: 50%;
+
+  background: #f8e9e5;
+  color: var(--danger);
+}
+
+
+.memo-delete-body h2 {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+
+.memo-delete-target {
+  box-sizing: border-box;
+
+  width: 100%;
+
+  margin: 0;
+  padding: 12px 16px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  background: var(--background);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+
+.memo-delete-description {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+
+.memo-delete-body .memo-create-error {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  text-align: left;
+}
+
+
+.memo-delete-actions {
+  display: flex;
+  justify-content: center;
+
+  gap: 12px;
+
+  width: 100%;
+
+  padding-top: 12px;
+}
+
+
+.memo-delete-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 10px 20px;
+
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+
+  background: var(--danger);
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+
+.memo-delete-confirm:hover:not(:disabled) {
+  background: #903e38;
+}
+
+
+.memo-delete-confirm:disabled {
+  opacity: 0.45;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================
+   Responsive
+   ========================= */
+
+@media (max-width: 600px) {
+
+  .memo-window-actions {
+    padding: 10px 14px;
+  }
+
+  .memo-window-edit-actions {
+    padding: 12px;
+  }
+
+  .memo-window-edit-actions .memo-create-cancel,
+  .memo-window-edit-actions .memo-create-save {
+    flex: 1;
+  }
+
+  .memo-delete-body {
+    padding: 22px;
+  }
+
+  .memo-delete-actions .memo-create-cancel,
+  .memo-delete-confirm {
+    flex: 1;
+
+    padding: 10px 12px;
+  }
+
+}
