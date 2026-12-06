@@ -1289,3 +1289,391 @@ textarea:focus-visible {
     animation: none;
   }
 }
+
+
+/* =========================
+   Upload Page
+========================= */
+
+.upload-page {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.upload-page-heading {
+  margin-bottom: 28px;
+}
+
+.upload-page-heading h1 {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.upload-page-heading p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+
+  padding: 32px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-paper);
+}
+
+/* =========================
+   File Dropzone
+========================= */
+
+.file-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  min-height: 310px;
+  padding: 32px 20px;
+
+  background: var(--background);
+  border: 2px dashed #b6a78e;
+  border-radius: var(--radius-md);
+
+  text-align: center;
+
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+
+.file-dropzone.dragging {
+  background: #e3e9df;
+  border-color: #627c65;
+}
+
+.file-dropzone.disabled {
+  opacity: 0.6;
+}
+
+.dropzone-icon {
+  color: var(--faded-blue);
+}
+
+.file-dropzone.dragging .dropzone-icon {
+  color: #4d7355;
+}
+
+.dropzone-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.dropzone-separator {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dropzone-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* =========================
+   File Preview
+========================= */
+
+.file-preview {
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.file-preview-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 240px;
+  padding: 20px;
+
+  background: #eae4d8;
+  color: var(--muted);
+}
+
+.preview-image {
+  display: block;
+
+  max-width: 100%;
+  max-height: 360px;
+
+  object-fit: contain;
+
+  border-radius: 3px;
+
+  box-shadow:
+    0 5px 18px rgba(52, 61, 53, 0.12);
+}
+
+.pdf-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  color: var(--accent);
+}
+
+.pdf-preview span {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+
+.file-preview-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 16px 20px;
+
+  background: var(--surface);
+}
+
+.file-preview-info > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.file-preview-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-preview-name {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.file-preview-size {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.file-remove-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  color: var(--muted);
+}
+
+.file-remove-button:hover:not(:disabled) {
+  background: rgba(169, 76, 69, 0.08);
+  color: var(--danger);
+}
+
+/* =========================
+   Record Title
+========================= */
+
+.upload-title-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.upload-title-field label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.upload-title-input {
+  width: 100%;
+  min-height: 48px;
+
+  padding: 12px 14px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  font-size: 14px;
+  color: var(--foreground);
+
+  transition: border-color var(--transition);
+}
+
+.upload-title-input:focus {
+  outline: 2px solid var(--faded-blue);
+  outline-offset: 2px;
+}
+
+.upload-title-input:disabled {
+  opacity: 0.6;
+}
+
+.upload-title-count {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* =========================
+   Upload Feedback
+========================= */
+
+.upload-error,
+.upload-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 15px 16px;
+
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.upload-error {
+  background: #f7ebe6;
+  border-color: #e3c7bf;
+  color: var(--danger);
+}
+
+.upload-success {
+  background: #e8eee5;
+  border-color: #c6d4c3;
+  color: #4d7355;
+}
+
+.upload-error > svg,
+.upload-success > svg {
+  flex-shrink: 0;
+}
+
+.upload-success p {
+  font-weight: 500;
+}
+
+.upload-success span {
+  font-size: 12px;
+}
+
+/* =========================
+   Upload Actions
+========================= */
+
+.upload-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.upload-actions button {
+  min-width: 140px;
+  min-height: 44px;
+}
+
+.upload-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 640px) {
+  .upload-page-heading h1 {
+    font-size: 24px;
+  }
+
+  .upload-card {
+    padding: 18px;
+    gap: 20px;
+  }
+
+  .file-dropzone {
+    min-height: 250px;
+    padding: 24px 12px;
+  }
+
+  .dropzone-title {
+    font-size: 13px;
+  }
+
+  .file-preview-visual {
+    min-height: 180px;
+    padding: 12px;
+  }
+
+  .file-preview-info {
+    padding: 12px;
+  }
+
+  .upload-actions {
+    flex-direction: column-reverse;
+  }
+
+  .upload-actions button {
+    width: 100%;
+  }
+}
+
+/* =========================
+   HEIC / HEIF Preview
+========================= */
+
+.heif-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+
+  color: var(--faded-blue);
+  text-align: center;
+}
+
+.heif-preview p {
+  font-size: 15px;
+  letter-spacing: 0.12em;
+}
+
+.heif-preview span {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.dropzone-hint {
+  line-height: 1.8;
+}
