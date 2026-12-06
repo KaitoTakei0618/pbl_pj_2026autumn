@@ -3,12 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-  "dev": "next dev --webpack",
-  "build": "next build",
-  "start": "next start",
-  "lint": "eslint"
-},
+    "dev": "next dev --webpack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
   "dependencies": {
+    "@fontsource/klee-one": "^5.3.1",
+    "lucide-react": "^1.88.0",
     "next": "16.3.6",
     "react": "19.2.8",
     "react-dom": "19.2.8"

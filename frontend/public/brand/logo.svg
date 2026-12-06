@@ -1,0 +1,48 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 160 140">
+
+  <!-- 背面の写真フレーム -->
+  <g transform="translate(48 10) rotate(9 45 45)">
+    <rect width="82" height="94" rx="3"
+          fill="none"
+          stroke="#b77b64"
+          stroke-width="2"/>
+  </g>
+
+  <!-- 前面の写真フレーム -->
+  <g transform="translate(39 12) rotate(-8 45 45)">
+    <rect width="86" height="96" rx="3"
+          fill="#303a34"
+          stroke="#e7d2b1"
+          stroke-width="2.5"/>
+
+    <rect x="8" y="8" width="70" height="65" rx="1"
+          fill="none"
+          stroke="#e7d2b1"
+          stroke-width="1.5"/>
+
+    <!-- 写真内の風景 -->
+    <path d="M8 61 L29 38 L47 56 L61 44 L78 60"
+          fill="none"
+          stroke="#e7d2b1"
+          stroke-width="1.5"
+          stroke-linejoin="round"/>
+
+    <!-- 記憶を示すマーカー -->
+    <circle cx="58" cy="27" r="12"
+            fill="#b77b64"
+            fill-opacity="0.25"
+            stroke="#b77b64"
+            stroke-width="1.2"/>
+
+    <circle cx="58" cy="27" r="4"
+            fill="#b77b64"/>
+
+    <!-- 写真に添えられた記録 -->
+    <path d="M11 83 H37"
+          stroke="#e7d2b1"
+          stroke-width="1.5"
+          stroke-linecap="round"/>
+  </g>
+</svg>
