@@ -12,15 +12,22 @@ from sqlmodel import Session, select
 
 from database import get_session
 from dependencies import get_current_user
-from models import Record, User
-from schemas import RecordRead
+from models import Record, User, Memo, RecordShare
+from schemas import RecordRead, RecordUpdate
 from storage import STORAGE_DIR, save_file, delete_file
 from fastapi.responses import FileResponse
+from datetime import datetime, timezone
+import logging
+
+from fastapi import Response
+
+
 
 router = APIRouter(
     prefix="/records",
     tags=["Records"],
 )
+logger = logging.getLogger(__name__)
 
 
 @router.post(
@@ -185,3 +192,125 @@ def get_record_file(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+
+# 記録情報を編集するAPI
+@router.patch(
+    "/{record_id}",
+    response_model=RecordRead,
+)
+def update_record(
+    record_id: int,
+    data: RecordUpdate,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    # 記録の取得と所有者の確認
+    record = get_owned_record(
+        record_id,
+        current_user,
+        session,
+    )
+
+    # タイトルの検証
+    title = data.title.strip()
+
+    if not title:
+        raise HTTPException(
+            status_code=400,
+            detail="Title must not be empty",
+        )
+
+    # 記録情報の更新
+    record.title = title
+    record.updated_at = datetime.now(timezone.utc)
+
+    # データベースへの保存
+    try:
+        session.add(record)
+        session.commit()
+
+    except SQLAlchemyError as exc:
+        session.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to update record",
+        ) from exc
+
+    session.refresh(record)
+
+    return record
+
+
+# 記録を削除するAPI
+@router.delete("/{record_id}", status_code=204)
+def delete_record(
+    record_id: int,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    # 記録の取得と所有者の確認
+    record = get_owned_record(
+        record_id,
+        current_user,
+        session,
+    )
+
+    # 関連するメモの確認
+    memo = session.exec(
+        select(Memo).where(
+            Memo.record_id == record_id
+        )
+    ).first()
+
+    # 関連する共有情報の確認
+    share = session.exec(
+        select(RecordShare).where(
+            RecordShare.record_id == record_id
+        )
+    ).first()
+
+    # 関連データが存在する場合は削除を拒否
+    if memo is not None or share is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Record has related data",
+        )
+
+    # ファイルの保存先を取得
+    storage_dir = STORAGE_DIR.resolve()
+    file_path = (storage_dir / record.file_path).resolve()
+
+    # 保存ディレクトリ外へのアクセスを防止
+    if file_path.parent != storage_dir:
+        raise HTTPException(
+            status_code=500,
+            detail="Invalid storage path",
+        )
+
+    # データベースから記録を削除
+    try:
+        session.delete(record)
+        session.commit()
+
+    except SQLAlchemyError as exc:
+        session.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete record",
+        ) from exc
+
+    # ファイル本体を削除
+    try:
+        file_path.unlink(missing_ok=True)
+
+    except OSError:
+        logger.exception(
+            "Failed to delete stored file: %s",
+            file_path,
+        )
+
+    return Response(status_code=204)

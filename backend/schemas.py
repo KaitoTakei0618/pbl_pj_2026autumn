@@ -29,3 +29,6 @@ class RecordRead(BaseModel):
     page_count: int
     created_at: datetime
     updated_at: datetime
+
+class RecordUpdate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
