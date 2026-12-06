@@ -105,8 +105,22 @@ export default function MemoDeleteDialog({
 
         <p className="memo-delete-description">
 
-          このメモと対応するマーカーが削除されます。
-          削除したメモは元に戻せません。
+          このメモと対応するマーカー、
+          添付されているすべての画像が削除されます。
+
+          <br />
+          <br />
+
+          記録本体や他のメモは削除されません。
+
+          <br />
+          <br />
+
+          <strong>
+
+            削除したデータは元に戻せません。
+
+          </strong>
 
         </p>
 

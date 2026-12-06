@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from uuid import uuid4
@@ -41,6 +40,7 @@ CONVERT_TO_JPEG = {
 
 def validate_file(
     file: UploadFile,
+    allowed_file_types: tuple[str, ...] = ("image", "pdf"),
 ) -> tuple[str, str, int]:
     """
     ファイル形式を検証する。
@@ -55,6 +55,13 @@ def validate_file(
 
     # PDFの場合
     if header == b"%PDF-":
+
+        if "pdf" not in allowed_file_types:
+            raise HTTPException(
+                status_code=400,
+                detail="PDF files are not allowed",
+            )
+
         try:
             reader = PdfReader(file.file)
 
@@ -76,6 +83,13 @@ def validate_file(
 
         finally:
             file.file.seek(0)
+
+    # 画像が許可されているか確認
+    if "image" not in allowed_file_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Image files are not allowed",
+        )
 
     # 画像の場合
     try:
@@ -161,6 +175,9 @@ def convert_to_jpeg(
 
 def save_file(
     file: UploadFile,
+    *,
+    storage_dir: Path = STORAGE_DIR,
+    allowed_file_types: tuple[str, ...] = ("image", "pdf"),
 ) -> tuple[str, str, int]:
     """
     ファイルを検証して保存する。
@@ -188,7 +205,8 @@ def save_file(
 
     # ファイル形式の検証
     file_type, extension, page_count = validate_file(
-        file
+        file,
+        allowed_file_types=allowed_file_types,
     )
 
     # JPEGへの変換が必要か確認
@@ -212,12 +230,17 @@ def save_file(
 
     # 保存用ファイル名の生成
     filename = f"{uuid4().hex}{extension}"
-    file_path = STORAGE_DIR / filename
+    file_path = storage_dir / filename
 
     # ファイルの保存
     created = False
 
     try:
+        storage_dir.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
         with file_path.open("xb") as destination:
             created = True
 
@@ -267,6 +290,11 @@ def save_file(
     return filename, file_type, page_count
 
 
-def delete_file(filename: str) -> None:
-    file_path = STORAGE_DIR / filename
+def delete_file(
+    filename: str,
+    *,
+    storage_dir: Path = STORAGE_DIR,
+) -> None:
+
+    file_path = storage_dir / filename
     file_path.unlink(missing_ok=True)

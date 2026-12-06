@@ -267,7 +267,7 @@ export function useMemos({
 
 
   // =========================
-  // メモ削除
+  // メモと添付画像の一括削除
   // =========================
 
   const removeMemo = useCallback(
@@ -286,11 +286,14 @@ export function useMemos({
 
       try {
 
+        // バックエンド側でメモと
+        // 関連する添付画像を一括削除
         await deleteMemo(
           memoId,
           token,
         );
 
+        // 削除されたメモを一覧から除外
         setMemos((previous) =>
           previous.filter(
             (memo) => memo.id !== memoId
@@ -308,9 +311,9 @@ export function useMemos({
             return false;
           }
 
-          if (err.status === 409) {
+          if (err.status === 404) {
             setError(
-              "添付ファイルがあるメモは削除できません。"
+              "メモが見つからないか、削除する権限がありません。"
             );
             return false;
           }
@@ -369,4 +372,5 @@ export function useMemos({
     reload,
     clearError,
   };
+
 }

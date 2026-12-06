@@ -98,3 +98,17 @@ export interface ViewerMarkerProps {
 
   onToggleMarkers: () => void;
 }
+
+// =========================
+// Attachment types
+// =========================
+
+export interface AttachmentData {
+  id: number;
+  memo_id: number;
+
+  file_name: string;
+  mime_type: string;
+
+  created_at: string;
+}

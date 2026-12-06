@@ -22,13 +22,17 @@ from models import (
     User,
     Record,
     Memo,
-    Attachment,
 )
 
 from schemas import (
     MemoCreate,
     MemoUpdate,
     MemoRead,
+)
+
+from deletion import (
+    delete_memo_data,
+    cleanup_attachment_files,
 )
 
 
@@ -43,13 +47,21 @@ def get_owned_record(
     record_id: int,
     current_user: User,
     session: Session,
+    *,
+    for_update: bool = False,
 ) -> Record:
 
+    statement = select(Record).where(
+        Record.id == record_id,
+        Record.user_id == current_user.id,
+    )
+
+    if for_update:
+
+        statement = statement.with_for_update()
+
     record = session.exec(
-        select(Record).where(
-            Record.id == record_id,
-            Record.user_id == current_user.id,
-        )
+        statement
     ).first()
 
     if record is None:
@@ -65,9 +77,11 @@ def get_owned_memo(
     memo_id: int,
     current_user: User,
     session: Session,
+    *,
+    for_update: bool = False,
 ) -> Memo:
 
-    memo = session.exec(
+    statement = (
         select(Memo)
         .join(
             Record,
@@ -77,6 +91,16 @@ def get_owned_memo(
             Memo.id == memo_id,
             Record.user_id == current_user.id,
         )
+    )
+
+    if for_update:
+
+        statement = statement.with_for_update(
+            of=Memo
+        )
+
+    memo = session.exec(
+        statement
     ).first()
 
     if memo is None:
@@ -176,10 +200,12 @@ def create_memo(
     ),
 ):
 
+    # 親となる記録をロック
     record = get_owned_record(
         record_id,
         current_user,
         session,
+        for_update=True,
     )
 
     validate_page_number(
@@ -287,6 +313,7 @@ def update_memo(
         memo_id,
         current_user,
         session,
+        for_update=True,
     )
 
     update_data = data.model_dump(
@@ -366,37 +393,45 @@ def delete_memo(
     ),
 ):
 
+    # 所有権の確認とメモのロック
     memo = get_owned_memo(
         memo_id,
         current_user,
         session,
+        for_update=True,
     )
-
-    # 添付ファイルの存在確認
-    attachment = session.exec(
-        select(Attachment).where(
-            Attachment.memo_id == memo_id
-        )
-    ).first()
-
-    if attachment is not None:
-        raise HTTPException(
-            status_code=409,
-            detail="Memo has attachments",
-        )
 
     try:
 
-        session.delete(memo)
+        # メモと添付画像のDB情報を削除
+        attachment_filenames = delete_memo_data(
+            memo,
+            session,
+        )
+
+        # DBの変更を確定
         session.commit()
 
-    except SQLAlchemyError:
+    except HTTPException:
+
+        session.rollback()
+
+        raise
+
+    except SQLAlchemyError as exc:
 
         session.rollback()
 
         raise HTTPException(
             status_code=500,
             detail="Failed to delete memo",
-        )
+        ) from exc
 
-    return Response(status_code=204)
+    # DB削除成功後に実ファイルを削除
+    cleanup_attachment_files(
+        attachment_filenames
+    )
+
+    return Response(
+        status_code=204
+    )

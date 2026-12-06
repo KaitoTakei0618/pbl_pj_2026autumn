@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import MemoDeleteDialog from "./MemoDeleteDialog";
+import AttachmentList from "./AttachmentList";
 
 import type {
   MemoData,
@@ -36,8 +37,13 @@ import type {
 
 interface MemoWindowProps {
   memo: MemoData;
+
+  token: string;
+
   saving: boolean;
   error: string;
+
+  onUnauthorized: () => void;
 
   onUpdate: (
     memoId: number,
@@ -49,6 +55,7 @@ interface MemoWindowProps {
   ) => Promise<boolean>;
 
   onClearError: () => void;
+
   onClose: () => void;
 }
 
@@ -128,10 +135,6 @@ function getWindowBounds(): WindowBounds {
 }
 
 
-// =========================
-// 移動範囲の制限
-// =========================
-
 function clampPosition(
   position: Position,
   width: number,
@@ -179,8 +182,10 @@ function clampPosition(
 
 export default function MemoWindow({
   memo,
+  token,
   saving,
   error,
+  onUnauthorized,
   onUpdate,
   onDelete,
   onClearError,
@@ -230,13 +235,22 @@ export default function MemoWindow({
     useState("");
 
 
-  // 削除確認ダイアログ
+  // メモ削除確認
   const [deleteDialogOpen, setDeleteDialogOpen] =
     useState(false);
 
 
+  // 添付画像の更新状態
+  const [attachmentBusy, setAttachmentBusy] =
+    useState(false);
+
+
+  const busy =
+    saving || attachmentBusy;
+
+
   // =========================
-  // 初期位置・表示サイズの調整
+  // ウィンドウの位置・サイズ
   // =========================
 
   useLayoutEffect(() => {
@@ -244,6 +258,7 @@ export default function MemoWindow({
     const element = windowRef.current;
 
     if (!element) return;
+
 
     function updateGeometry() {
 
@@ -265,6 +280,7 @@ export default function MemoWindow({
           WINDOW_MARGIN * 2,
       );
 
+
       element.style.width =
         `${Math.min(
           WINDOW_WIDTH,
@@ -273,6 +289,7 @@ export default function MemoWindow({
 
       element.style.maxHeight =
         `${availableHeight}px`;
+
 
       const rect =
         element.getBoundingClientRect();
@@ -329,10 +346,12 @@ export default function MemoWindow({
 
     updateGeometry();
 
+
     const observer =
       new ResizeObserver(updateGeometry);
 
     observer.observe(element);
+
 
     const content =
       document.querySelector(".app-content");
@@ -340,6 +359,7 @@ export default function MemoWindow({
     if (content) {
       observer.observe(content);
     }
+
 
     window.addEventListener(
       "resize",
@@ -351,6 +371,7 @@ export default function MemoWindow({
       updateGeometry,
       { passive: true },
     );
+
 
     return () => {
 
@@ -398,9 +419,11 @@ export default function MemoWindow({
       return;
     }
 
+
     const element = windowRef.current;
 
     if (!element) return;
+
 
     const rect =
       element.getBoundingClientRect();
@@ -410,6 +433,7 @@ export default function MemoWindow({
     event.currentTarget.setPointerCapture(
       event.pointerId
     );
+
 
     dragRef.current = {
 
@@ -422,6 +446,7 @@ export default function MemoWindow({
       windowY: rect.top,
 
     };
+
 
     setDragging(true);
 
@@ -448,25 +473,28 @@ export default function MemoWindow({
       return;
     }
 
+
     const deltaX =
       event.clientX - drag.startX;
 
     const deltaY =
       event.clientY - drag.startY;
 
+
     const rect =
       element.getBoundingClientRect();
 
-    const nextPosition = clampPosition(
-      {
-        x: drag.windowX + deltaX,
-        y: drag.windowY + deltaY,
-      },
-      rect.width,
-      rect.height,
-    );
 
-    setPosition(nextPosition);
+    setPosition(
+      clampPosition(
+        {
+          x: drag.windowX + deltaX,
+          y: drag.windowY + deltaY,
+        },
+        rect.width,
+        rect.height,
+      )
+    );
 
   }
 
@@ -490,6 +518,7 @@ export default function MemoWindow({
 
     setDragging(false);
 
+
     if (
       event.currentTarget.hasPointerCapture(
         event.pointerId
@@ -506,25 +535,30 @@ export default function MemoWindow({
 
 
   // =========================
-  // キーボードでの移動
+  // キーボードによる移動
   // =========================
 
   function handleKeyDown(
     event: KeyboardEvent<HTMLDivElement>
   ) {
 
-    if (event.target !== event.currentTarget) {
+    if (
+      event.target !== event.currentTarget
+    ) {
       return;
     }
+
 
     const element = windowRef.current;
 
     if (!element) return;
 
+
     const step = event.shiftKey ? 40 : 10;
 
     let dx = 0;
     let dy = 0;
+
 
     switch (event.key) {
 
@@ -549,12 +583,16 @@ export default function MemoWindow({
 
     }
 
+
     event.preventDefault();
+
 
     const rect =
       element.getBoundingClientRect();
 
+
     setPosition((previous) =>
+
       clampPosition(
         {
           x: previous.x + dx,
@@ -563,6 +601,7 @@ export default function MemoWindow({
         rect.width,
         rect.height,
       )
+
     );
 
   }
@@ -574,7 +613,10 @@ export default function MemoWindow({
 
   function handleStartEdit() {
 
-    if (saving || operationRef.current) {
+    if (
+      busy ||
+      operationRef.current
+    ) {
       return;
     }
 
@@ -597,7 +639,10 @@ export default function MemoWindow({
 
   function handleCancelEdit() {
 
-    if (saving || operationRef.current) {
+    if (
+      busy ||
+      operationRef.current
+    ) {
       return;
     }
 
@@ -615,7 +660,7 @@ export default function MemoWindow({
 
 
   // =========================
-  // 編集内容の保存
+  // 編集内容保存
   // =========================
 
   async function handleSave(
@@ -624,13 +669,19 @@ export default function MemoWindow({
 
     event.preventDefault();
 
-    if (saving || operationRef.current) {
+    if (
+      busy ||
+      operationRef.current
+    ) {
       return;
     }
 
+
     setValidationError("");
 
+
     const title = draftTitle.trim();
+
 
     if (!title) {
 
@@ -642,6 +693,7 @@ export default function MemoWindow({
 
     }
 
+
     if (title.length > MAX_TITLE_LENGTH) {
 
       setValidationError(
@@ -651,6 +703,7 @@ export default function MemoWindow({
       return;
 
     }
+
 
     if (
       draftContent.length > MAX_CONTENT_LENGTH
@@ -665,19 +718,19 @@ export default function MemoWindow({
     }
 
 
-    // 変更された項目だけを送信
     const data: MemoUpdate = {};
+
 
     if (title !== memo.title) {
       data.title = title;
     }
+
 
     if (draftContent !== memo.content) {
       data.content = draftContent;
     }
 
 
-    // 変更がない場合はAPIを呼び出さない
     if (Object.keys(data).length === 0) {
 
       setEditing(false);
@@ -691,6 +744,7 @@ export default function MemoWindow({
 
     operationRef.current = true;
 
+
     try {
 
       const updatedMemo = await onUpdate(
@@ -698,15 +752,18 @@ export default function MemoWindow({
         data,
       );
 
+
       if (!updatedMemo) {
         return;
       }
+
 
       setDraftTitle(updatedMemo.title);
 
       setDraftContent(updatedMemo.content);
 
       setEditing(false);
+
 
     } finally {
 
@@ -718,12 +775,15 @@ export default function MemoWindow({
 
 
   // =========================
-  // 削除確認
+  // メモ削除確認
   // =========================
 
   function handleOpenDelete() {
 
-    if (saving || operationRef.current) {
+    if (
+      busy ||
+      operationRef.current
+    ) {
       return;
     }
 
@@ -736,7 +796,10 @@ export default function MemoWindow({
 
   function handleCancelDelete() {
 
-    if (saving || operationRef.current) {
+    if (
+      busy ||
+      operationRef.current
+    ) {
       return;
     }
 
@@ -753,11 +816,16 @@ export default function MemoWindow({
 
   async function handleDelete() {
 
-    if (saving || operationRef.current) {
+    if (
+      busy ||
+      operationRef.current
+    ) {
       return;
     }
 
+
     operationRef.current = true;
+
 
     try {
 
@@ -769,9 +837,11 @@ export default function MemoWindow({
         return;
       }
 
+
       setDeleteDialogOpen(false);
 
       onClose();
+
 
     } finally {
 
@@ -789,7 +859,7 @@ export default function MemoWindow({
   function handleClose() {
 
     if (
-      saving ||
+      busy ||
       operationRef.current ||
       editing ||
       deleteDialogOpen
@@ -805,7 +875,7 @@ export default function MemoWindow({
 
 
   // =========================
-  // Escキーによる操作
+  // Escキー
   // =========================
 
   useEffect(() => {
@@ -816,12 +886,13 @@ export default function MemoWindow({
 
       if (
         event.key !== "Escape" ||
-        saving ||
+        busy ||
         operationRef.current ||
         document.querySelector("dialog[open]")
       ) {
         return;
       }
+
 
       if (editing) {
 
@@ -839,14 +910,19 @@ export default function MemoWindow({
 
       }
 
+
+      onClearError();
+
       onClose();
 
     }
+
 
     window.addEventListener(
       "keydown",
       handleEscape,
     );
+
 
     return () => {
 
@@ -858,7 +934,7 @@ export default function MemoWindow({
     };
 
   }, [
-    saving,
+    busy,
     editing,
     memo.title,
     memo.content,
@@ -909,6 +985,7 @@ export default function MemoWindow({
       >
 
         {/* タイトルバー */}
+
         <div
           className="memo-window-header"
 
@@ -939,6 +1016,7 @@ export default function MemoWindow({
               />
 
             )}
+
 
             <h3 title={memo.title}>
 
@@ -978,7 +1056,7 @@ export default function MemoWindow({
 
               aria-expanded={!minimized}
 
-              disabled={editing || saving}
+              disabled={editing || busy}
 
               onClick={() => {
 
@@ -1014,7 +1092,7 @@ export default function MemoWindow({
                   : "閉じる"
               }
 
-              disabled={editing || saving}
+              disabled={editing || busy}
 
               onClick={handleClose}
             >
@@ -1028,254 +1106,301 @@ export default function MemoWindow({
         </div>
 
 
-        {!minimized && (
+        {/* =========================
+            編集モード
+            ========================= */}
 
-          editing ? (
+        {editing && !minimized && (
 
-            // =========================
-            // 編集モード
-            // =========================
+          <form
+            className="memo-window-edit-form"
+            onSubmit={handleSave}
+          >
 
-            <form
-              className="memo-window-edit-form"
-              onSubmit={handleSave}
-            >
+            <div className="memo-window-body">
 
-              <div className="memo-window-body">
+              <div className="memo-create-field">
 
-                <div className="memo-create-field">
+                <div className="memo-create-label">
 
-                  <div className="memo-create-label">
+                  <label htmlFor="memo-edit-title">
+                    タイトル
+                  </label>
 
-                    <label htmlFor="memo-edit-title">
-                      タイトル
-                    </label>
-
-                    <span className="memo-create-required">
-                      必須
-                    </span>
-
-                  </div>
-
-                  <input
-                    id="memo-edit-title"
-                    type="text"
-                    value={draftTitle}
-                    maxLength={MAX_TITLE_LENGTH}
-                    disabled={saving}
-                    required
-                    autoFocus
-
-                    onChange={(event) => {
-
-                      setDraftTitle(
-                        event.target.value
-                      );
-
-                      setValidationError("");
-
-                    }}
-                  />
-
-                  <span className="memo-create-count">
-
-                    {draftTitle.length} / {MAX_TITLE_LENGTH}
-
+                  <span className="memo-create-required">
+                    必須
                   </span>
 
                 </div>
 
 
-                <div className="memo-create-field">
+                <input
+                  id="memo-edit-title"
+                  type="text"
 
-                  <div className="memo-create-label">
+                  value={draftTitle}
 
-                    <label htmlFor="memo-edit-content">
-                      本文
-                    </label>
+                  maxLength={MAX_TITLE_LENGTH}
 
-                  </div>
+                  disabled={busy}
 
-                  <textarea
-                    id="memo-edit-content"
-                    value={draftContent}
-                    maxLength={MAX_CONTENT_LENGTH}
-                    disabled={saving}
-                    rows={6}
+                  required
+                  autoFocus
 
-                    onChange={(event) => {
+                  onChange={(event) => {
 
-                      setDraftContent(
-                        event.target.value
-                      );
+                    setDraftTitle(
+                      event.target.value
+                    );
 
-                      setValidationError("");
+                    setValidationError("");
 
-                    }}
-                  />
-
-                  <span className="memo-create-count">
-
-                    {draftContent.length} / {MAX_CONTENT_LENGTH}
-
-                  </span>
-
-                </div>
+                  }}
+                />
 
 
-                {displayedError && (
+                <span className="memo-create-count">
 
-                  <div
-                    className="memo-create-error"
-                    role="alert"
-                  >
-
-                    <AlertCircle size={18} />
-
-                    <span>
-                      {displayedError}
-                    </span>
-
-                  </div>
-
-                )}
-
-              </div>
-
-
-              <div className="memo-window-edit-actions">
-
-                <button
-                  type="button"
-                  className="memo-create-cancel"
-                  disabled={saving}
-                  onClick={handleCancelEdit}
-                >
-
-                  キャンセル
-
-                </button>
-
-
-                <button
-                  type="submit"
-                  className="memo-create-save"
-
-                  disabled={
-                    saving ||
-                    !draftTitle.trim()
-                  }
-                >
-
-                  {saving ? (
-
-                    <>
-
-                      <LoaderCircle
-                        size={16}
-                        className="auth-spinner"
-                      />
-
-                      保存中...
-
-                    </>
-
-                  ) : (
-
-                    <>
-
-                      <Save size={16} />
-
-                      保存
-
-                    </>
-
-                  )}
-
-                </button>
-
-              </div>
-
-            </form>
-
-          ) : (
-
-            // =========================
-            // 閲覧モード
-            // =========================
-
-            <>
-
-              <div className="memo-window-body">
-
-                {memo.content ? (
-
-                  <p className="memo-window-content">
-
-                    {memo.content}
-
-                  </p>
-
-                ) : (
-
-                  <p className="memo-window-empty">
-
-                    本文はありません。
-
-                  </p>
-
-                )}
-
-              </div>
-
-
-              <div className="memo-window-footer">
-
-                <span>
-
-                  {memo.page_number}ページ目のメモ
+                  {draftTitle.length}
+                  {" / "}
+                  {MAX_TITLE_LENGTH}
 
                 </span>
 
               </div>
 
 
-              <div className="memo-window-actions">
+              <div className="memo-create-field">
 
-                <button
-                  type="button"
-                  className="memo-window-action-button"
-                  disabled={saving}
-                  onClick={handleStartEdit}
-                >
+                <div className="memo-create-label">
 
-                  <Pencil size={16} />
+                  <label htmlFor="memo-edit-content">
+                    本文
+                  </label>
 
-                  編集
-
-                </button>
+                </div>
 
 
-                <button
-                  type="button"
-                  className="memo-window-action-button memo-window-delete-button"
-                  disabled={saving}
-                  onClick={handleOpenDelete}
-                >
+                <textarea
+                  id="memo-edit-content"
 
-                  <Trash2 size={16} />
+                  value={draftContent}
 
-                  削除
+                  maxLength={MAX_CONTENT_LENGTH}
 
-                </button>
+                  disabled={busy}
+
+                  rows={6}
+
+                  onChange={(event) => {
+
+                    setDraftContent(
+                      event.target.value
+                    );
+
+                    setValidationError("");
+
+                  }}
+                />
+
+
+                <span className="memo-create-count">
+
+                  {draftContent.length}
+                  {" / "}
+                  {MAX_CONTENT_LENGTH}
+
+                </span>
 
               </div>
 
-            </>
 
-          )
+              {displayedError && (
+
+                <div
+                  className="memo-create-error"
+                  role="alert"
+                >
+
+                  <AlertCircle size={18} />
+
+                  <span>
+                    {displayedError}
+                  </span>
+
+                </div>
+
+              )}
+
+            </div>
+
+
+            <div className="memo-window-edit-actions">
+
+              <button
+                type="button"
+                className="memo-create-cancel"
+
+                disabled={busy}
+
+                onClick={handleCancelEdit}
+              >
+
+                キャンセル
+
+              </button>
+
+
+              <button
+                type="submit"
+                className="memo-create-save"
+
+                disabled={
+                  busy ||
+                  !draftTitle.trim()
+                }
+              >
+
+                {saving ? (
+
+                  <>
+
+                    <LoaderCircle
+                      size={16}
+                      className="auth-spinner"
+                    />
+
+                    保存中...
+
+                  </>
+
+                ) : (
+
+                  <>
+
+                    <Save size={16} />
+
+                    保存
+
+                  </>
+
+                )}
+
+              </button>
+
+            </div>
+
+          </form>
 
         )}
+
+
+        {/* =========================
+            閲覧モード
+
+            最小化・編集中も
+            AttachmentListを維持する
+            ========================= */}
+
+        <div
+          className="memo-window-read-panel"
+
+          hidden={
+            minimized || editing
+          }
+        >
+
+          <div className="memo-window-body">
+
+            {memo.content ? (
+
+              <p className="memo-window-content">
+
+                {memo.content}
+
+              </p>
+
+            ) : (
+
+              <p className="memo-window-empty">
+
+                本文はありません。
+
+              </p>
+
+            )}
+
+
+            {/* 添付画像一覧 */}
+
+            <AttachmentList
+
+              memoId={memo.id}
+
+              token={token}
+
+              disabled={
+                saving ||
+                editing ||
+                deleteDialogOpen ||
+                minimized
+              }
+
+              onUnauthorized={onUnauthorized}
+
+              onBusyChange={setAttachmentBusy}
+            />
+
+          </div>
+
+
+          <div className="memo-window-footer">
+
+            <span>
+
+              {memo.page_number}ページ目のメモ
+
+            </span>
+
+          </div>
+
+
+          <div className="memo-window-actions">
+
+            <button
+              type="button"
+              className="memo-window-action-button"
+
+              disabled={busy}
+
+              onClick={handleStartEdit}
+            >
+
+              <Pencil size={16} />
+
+              編集
+
+            </button>
+
+
+            <button
+              type="button"
+              className="memo-window-action-button memo-window-delete-button"
+
+              disabled={busy}
+
+              onClick={handleOpenDelete}
+            >
+
+              <Trash2 size={16} />
+
+              削除
+
+            </button>
+
+          </div>
+
+        </div>
 
       </section>
 
@@ -1283,11 +1408,15 @@ export default function MemoWindow({
       {deleteDialogOpen && (
 
         <MemoDeleteDialog
+
           memo={memo}
+
           saving={saving}
+
           error={error}
 
           onConfirm={handleDelete}
+
           onCancel={handleCancelDelete}
         />
 
