@@ -1677,3 +1677,1082 @@ textarea:focus-visible {
 .dropzone-hint {
   line-height: 1.8;
 }
+
+/* =========================
+   Records Page
+========================= */
+
+.records-page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.records-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-bottom: 30px;
+}
+
+.records-page-heading h1 {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.records-page-heading p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.records-page-heading .primary-button {
+  flex-shrink: 0;
+}
+
+/* =========================
+   Records List Info
+========================= */
+
+.records-list-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 18px;
+
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.records-refresh-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  color: var(--muted);
+
+  transition:
+    background var(--transition),
+    color var(--transition);
+}
+
+.records-refresh-button:hover {
+  background: var(--background);
+  color: var(--primary);
+}
+
+/* =========================
+   Record Grid
+========================= */
+
+.record-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fill,
+      minmax(min(100%, 240px), 1fr)
+    );
+
+  gap: 24px;
+}
+
+/* =========================
+   Record Card
+========================= */
+
+.record-card {
+  min-width: 0;
+  padding: 12px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  box-shadow:
+    0 4px 12px rgba(52, 61, 53, 0.07);
+
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.record-card:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 22px rgba(52, 61, 53, 0.12);
+}
+
+/* =========================
+   Record Thumbnail
+========================= */
+
+.record-thumbnail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  aspect-ratio: 4 / 3;
+
+  overflow: hidden;
+
+  background: #eae4d8;
+  border-radius: 3px;
+}
+
+.record-thumbnail-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.record-thumbnail-pdf {
+  gap: 14px;
+  color: var(--accent);
+}
+
+.record-thumbnail-pdf span {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+
+.record-thumbnail-placeholder {
+  gap: 12px;
+  padding: 12px;
+
+  color: var(--muted);
+  text-align: center;
+}
+
+.record-thumbnail-placeholder span {
+  font-size: 11px;
+}
+
+/* =========================
+   Record Card Body
+========================= */
+
+.record-card-body {
+  padding: 14px 4px 4px;
+}
+
+.record-card-title {
+  overflow: hidden;
+
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+
+  color: var(--foreground);
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-card-date {
+  display: block;
+
+  margin-top: 7px;
+
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.record-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-top: 14px;
+  padding-top: 12px;
+
+  border-top: 1px solid var(--border);
+}
+
+.record-type-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: 12px;
+}
+
+.record-type-image {
+  color: #687f80;
+}
+
+.record-type-pdf {
+  color: var(--accent);
+}
+
+.record-page-count {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* =========================
+   Records State
+========================= */
+
+.records-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  min-height: 320px;
+  padding: 32px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  color: var(--muted);
+  text-align: center;
+
+  box-shadow: var(--shadow-paper);
+}
+
+.records-state h2 {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  color: var(--foreground);
+}
+
+.records-state p {
+  font-size: 13px;
+}
+
+.records-state .primary-button,
+.records-state .auth-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+.records-error-icon {
+  color: var(--danger);
+}
+
+/* =========================
+   Records Responsive
+========================= */
+
+@media (max-width: 640px) {
+  .records-page-heading {
+    gap: 10px;
+  }
+
+  .records-page-heading h1 {
+    font-size: 24px;
+  }
+
+  .records-page-heading p {
+    font-size: 12px;
+  }
+
+  .records-page-heading .primary-button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .record-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .record-card {
+    padding: 8px;
+  }
+
+  .record-card-body {
+    padding: 10px 2px 2px;
+  }
+
+  .record-card-title {
+    font-size: 14px;
+  }
+
+  .record-card-date {
+    font-size: 10px;
+  }
+
+  .record-card-footer {
+    flex-wrap: wrap;
+  }
+
+  .record-thumbnail-pdf span {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .record-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================
+   Record Toolbar
+========================= */
+
+.record-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  margin-bottom: 22px;
+  padding: 20px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-paper);
+}
+
+
+/* =========================
+   Record Search
+========================= */
+
+.record-search-wrapper {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+}
+
+.record-search-icon {
+  position: absolute;
+  left: 14px;
+
+  color: var(--muted);
+
+  pointer-events: none;
+}
+
+.record-search-input {
+  width: 100%;
+  min-height: 46px;
+
+  padding: 12px 44px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  font-size: 14px;
+  color: var(--foreground);
+
+  transition:
+    border-color var(--transition);
+}
+
+.record-search-input::placeholder {
+  color: var(--muted);
+}
+
+.record-search-input:focus {
+  outline: 2px solid var(--faded-blue);
+  outline-offset: 2px;
+}
+
+/* ブラウザ標準の検索解除ボタンを非表示 */
+.record-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.record-search-clear {
+  position: absolute;
+  right: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  color: var(--muted);
+}
+
+.record-search-clear:hover {
+  background: var(--border);
+  color: var(--foreground);
+}
+
+
+/* =========================
+   Record Toolbar Bottom
+========================= */
+
+.record-toolbar-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+
+/* =========================
+   Record Filter
+========================= */
+
+.record-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 4px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.record-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-height: 36px;
+  padding: 8px 15px;
+
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+
+  transition:
+    background var(--transition),
+    color var(--transition);
+}
+
+.record-filter-button:hover:not(.active) {
+  background: rgba(52, 61, 53, 0.06);
+  color: var(--foreground);
+}
+
+.record-filter-button.active {
+  background: var(--primary);
+  color: var(--sidebar-foreground);
+
+  box-shadow:
+    0 2px 5px rgba(52, 61, 53, 0.12);
+}
+
+
+/* =========================
+   Record Sort
+========================= */
+
+.record-sort-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 0 12px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  color: var(--muted);
+}
+
+.record-sort-select {
+  min-height: 42px;
+
+  background: transparent;
+  border: none;
+
+  font-size: 13px;
+  color: var(--foreground);
+
+  cursor: pointer;
+}
+
+.record-sort-select option {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+
+/* =========================
+   Record List Actions
+========================= */
+
+.records-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.records-clear-filters {
+  padding: 5px 0;
+
+  background: transparent;
+  border: none;
+
+  font-size: 12px;
+  color: var(--muted);
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.records-clear-filters:hover {
+  color: var(--foreground);
+}
+
+
+/* =========================
+   Toolbar Responsive
+========================= */
+
+@media (max-width: 640px) {
+
+  .record-toolbar {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .record-toolbar-bottom {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .record-filter-group {
+    width: 100%;
+  }
+
+  .record-filter-button {
+    flex: 1;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .record-sort-wrapper {
+    margin-left: auto;
+  }
+
+  .record-search-input {
+    font-size: 13px;
+  }
+
+  .records-list-info {
+    font-size: 11px;
+  }
+
+  .records-list-actions {
+    gap: 8px;
+  }
+
+  .records-clear-filters {
+    font-size: 11px;
+  }
+}
+
+/* =========================
+   Record Card Menu
+========================= */
+
+.record-card {
+  position: relative;
+}
+
+.record-card.menu-open {
+  z-index: 5;
+}
+
+.record-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.record-card-heading .record-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-menu-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.record-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.record-menu-button:hover {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.record-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+
+  min-width: 180px;
+  padding: 6px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  box-shadow:
+    0 8px 24px rgba(52, 61, 53, 0.15);
+}
+
+.record-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 12px 10px;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  color: var(--foreground);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+
+  cursor: pointer;
+}
+
+.record-menu-item:hover {
+  background: var(--background);
+}
+
+.record-menu-delete {
+  color: var(--danger);
+}
+
+.record-menu-delete:hover {
+  background: rgba(169, 76, 69, 0.08);
+}
+
+
+/* =========================
+   Record Dialog
+========================= */
+
+.record-dialog {
+  position: fixed;
+  inset: 0;
+
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 28px;
+
+  overflow-y: auto;
+
+  background: var(--surface);
+  color: var(--foreground);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  box-shadow:
+    0 16px 60px rgba(30, 35, 30, 0.22);
+}
+
+.record-dialog::backdrop {
+  background: rgba(30, 35, 30, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.record-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 24px;
+}
+
+.record-dialog-header h2 {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.record-dialog-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.record-dialog-close:hover:not(:disabled) {
+  background: var(--background);
+}
+
+
+/* =========================
+   Record Edit Form
+========================= */
+
+.record-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.record-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.record-dialog-field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.record-dialog-input {
+  width: 100%;
+  min-height: 46px;
+
+  padding: 12px 14px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+.record-dialog-input:focus {
+  outline: 2px solid var(--faded-blue);
+  outline-offset: 2px;
+}
+
+.record-dialog-count {
+  align-self: flex-end;
+
+  font-size: 11px;
+  color: var(--muted);
+}
+
+
+/* =========================
+   Dialog Actions
+========================= */
+
+.record-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  padding-top: 20px;
+
+  border-top: 1px solid var(--border);
+}
+
+.record-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+}
+
+.record-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.record-dialog-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  padding: 12px;
+
+  background: rgba(169, 76, 69, 0.08);
+  border-radius: var(--radius-sm);
+
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.record-dialog-error svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================
+   Record Delete Dialog
+========================= */
+
+.record-delete-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.record-delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  background: rgba(169, 76, 69, 0.09);
+  border-radius: 50%;
+
+  color: var(--danger);
+}
+
+.record-delete-description {
+  font-size: 14px;
+}
+
+.record-delete-target {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 16px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  overflow-wrap: anywhere;
+}
+
+.record-delete-target strong {
+  font-size: 15px;
+}
+
+.record-delete-target span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.record-delete-warning {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.record-danger-button {
+  padding: 11px 18px;
+
+  background: var(--danger);
+  border: none;
+  border-radius: var(--radius-sm);
+
+  color: #fff;
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+.record-danger-button:hover:not(:disabled) {
+  background: #8d3e38;
+}
+
+
+/* =========================
+   Records Success Notice
+========================= */
+
+.records-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 20px;
+  padding: 14px 16px;
+
+  background: #e5ece1;
+  border: 1px solid #bdcdb8;
+  border-radius: var(--radius-md);
+
+  color: #4b6b4e;
+  font-size: 13px;
+}
+
+.records-notice span {
+  flex: 1;
+}
+
+.records-notice button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+
+  color: inherit;
+  cursor: pointer;
+}
+
+
+/* =========================
+   Dialog Responsive
+========================= */
+
+@media (max-width: 640px) {
+
+  .record-dialog {
+    padding: 20px;
+  }
+
+  .record-dialog-header h2 {
+    font-size: 19px;
+  }
+
+  .record-dialog-actions {
+    gap: 8px;
+  }
+
+  .record-dialog-actions button {
+    flex: 1;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .record-menu-button {
+    width: 26px;
+    height: 26px;
+  }
+
+  .record-menu {
+    min-width: 155px;
+  }
+
+  .record-menu-item {
+    font-size: 12px;
+  }
+}
+
+
+/* =========================
+   Home Recent Records
+========================= */
+
+.recent-record-grid {
+  width: 100%;
+}
+
+.recent-record-grid .record-grid {
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 18px;
+}
+
+.recent-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+
+/* =========================
+   Recent Records Responsive
+========================= */
+
+@media (max-width: 1200px) {
+  .recent-record-grid .record-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .recent-record-grid .record-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .recent-record-grid .record-grid {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .recent-record-grid .record-grid {
+    grid-template-columns: 1fr;
+  }
+}
