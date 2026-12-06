@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -21,11 +20,15 @@ import {
 
 import ViewerToolbar from "./ViewerToolbar";
 import PdfPageControls from "./PdfPageControls";
+import MarkerLayer from "../memos/MarkerLayer";
 
 import { getRecordFile } from "../../lib/records";
 import { ApiError } from "../../lib/api";
 
-import type { RecordData } from "../../types";
+import type {
+  RecordData,
+  ViewerMarkerProps,
+} from "../../types";
 
 
 pdfjs.GlobalWorkerOptions.workerSrc =
@@ -35,7 +38,7 @@ pdfjs.GlobalWorkerOptions.workerSrc =
   ).toString();
 
 
-interface PdfViewerProps {
+interface PdfViewerProps extends ViewerMarkerProps {
   record: RecordData;
   token: string;
   onUnauthorized: () => void;
@@ -58,6 +61,15 @@ export default function PdfViewer({
   token,
   onUnauthorized,
   onPageChange,
+
+  memos,
+  showMarkers,
+  placingMarker,
+  selectedMemoId,
+  pendingPosition,
+  onMarkerClick,
+  onPositionSelect,
+  onToggleMarkers,
 }: PdfViewerProps) {
 
   const [pdfFile, setPdfFile] =
@@ -251,9 +263,11 @@ export default function PdfViewer({
           }
 
           if (err.status === 404) {
+
             setError(
               "PDFが見つからないか、閲覧する権限がありません。"
             );
+
             return;
           }
 
@@ -310,6 +324,23 @@ export default function PdfViewer({
 
   const displayHeight =
     pageHeight * fitScale * (zoom / 100);
+
+
+  // ページの表示サイズが確定しているか
+  const pageReady =
+    !loading &&
+    !error &&
+    pdfFile !== null &&
+    pageCount > 0 &&
+    displayWidth > 0 &&
+    displayHeight > 0;
+
+
+  // 現在表示しているページのメモ
+  const pageMemos = memos.filter(
+    (memo) =>
+      memo.page_number === pageNumber
+  );
 
 
   function handlePageChange(nextPage: number) {
@@ -381,6 +412,7 @@ export default function PdfViewer({
 
 
   return (
+
     <div className="pdf-viewer">
 
       <div
@@ -417,8 +449,11 @@ export default function PdfViewer({
               className="auth-secondary-button"
               onClick={handleRetry}
             >
+
               <RefreshCw size={16} />
+
               再試行
+
             </button>
 
           </div>
@@ -456,6 +491,7 @@ export default function PdfViewer({
               }}
 
               loading={
+
                 <div className="pdf-render-loading">
 
                   <LoaderCircle
@@ -466,6 +502,7 @@ export default function PdfViewer({
                   <p>PDFを解析しています...</p>
 
                 </div>
+
               }
             >
 
@@ -473,6 +510,7 @@ export default function PdfViewer({
 
                 <div
                   className="viewer-pdf-stage"
+
                   style={{
                     width: displayWidth || 1,
                     height: displayHeight || 1,
@@ -531,17 +569,30 @@ export default function PdfViewer({
                     }}
 
                     loading={
+
                       <LoaderCircle
                         size={24}
                         className="auth-spinner"
                       />
+
                     }
                   />
 
-                  {/*
-                    今後、この位置に
-                    MarkerLayerを追加する
-                  */}
+
+                  {/* PDFページ上のマーカーレイヤー */}
+                  {pageReady && (
+
+                    <MarkerLayer
+                      memos={pageMemos}
+                      showMarkers={showMarkers}
+                      placingMarker={placingMarker}
+                      selectedMemoId={selectedMemoId}
+                      pendingPosition={pendingPosition}
+                      onMarkerClick={onMarkerClick}
+                      onPositionSelect={onPositionSelect}
+                    />
+
+                  )}
 
                 </div>
 
@@ -570,6 +621,7 @@ export default function PdfViewer({
               onPageChange={handlePageChange}
             />
 
+
             <ViewerToolbar
               zoom={zoom}
               minZoom={MIN_ZOOM}
@@ -577,7 +629,11 @@ export default function PdfViewer({
               onZoomIn={handleZoomIn}
               onZoomOut={handleZoomOut}
               onReset={handleReset}
+
+              showMarkers={showMarkers}
+              onToggleMarkers={onToggleMarkers}
             />
+
 
             <div className="viewer-file-info">
 
@@ -596,5 +652,6 @@ export default function PdfViewer({
         )}
 
     </div>
+
   );
 }

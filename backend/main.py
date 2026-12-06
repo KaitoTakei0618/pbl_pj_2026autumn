@@ -7,6 +7,7 @@ from sqlmodel import Session
 from database import get_session
 from routers import auth, records
 from fastapi.middleware.cors import CORSMiddleware
+from routers import memos
 
 app = FastAPI()
 app.add_middleware(
@@ -19,6 +20,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(records.router)
+app.include_router(memos.router)
 
 
 @app.get("/")

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -14,14 +13,18 @@ import {
 } from "lucide-react";
 
 import ViewerToolbar from "./ViewerToolbar";
+import MarkerLayer from "../memos/MarkerLayer";
 
 import { getRecordFile } from "../../lib/records";
 import { ApiError } from "../../lib/api";
 
-import type { RecordData } from "../../types";
+import type {
+  RecordData,
+  ViewerMarkerProps,
+} from "../../types";
 
 
-interface ImageViewerProps {
+interface ImageViewerProps extends ViewerMarkerProps {
   record: RecordData;
   token: string;
   onUnauthorized: () => void;
@@ -37,6 +40,15 @@ export default function ImageViewer({
   record,
   token,
   onUnauthorized,
+
+  memos,
+  showMarkers,
+  placingMarker,
+  selectedMemoId,
+  pendingPosition,
+  onMarkerClick,
+  onPositionSelect,
+  onToggleMarkers,
 }: ImageViewerProps) {
 
   const [imageUrl, setImageUrl] =
@@ -72,15 +84,18 @@ export default function ImageViewer({
 
   // 表示領域のサイズを監視
   useEffect(() => {
+
     const viewport = viewportRef.current;
 
     if (!viewport) return;
 
     function updateSize() {
+
       if (!viewport) return;
 
       setContainerWidth(viewport.clientWidth);
       setContainerHeight(viewport.clientHeight);
+
     }
 
     updateSize();
@@ -99,12 +114,14 @@ export default function ImageViewer({
 
   // 認証付き画像ファイルの取得
   useEffect(() => {
+
     const controller =
       new AbortController();
 
     let objectUrl: string | null = null;
 
     async function loadImage() {
+
       setLoading(true);
       setError("");
       setImageUrl(null);
@@ -113,6 +130,7 @@ export default function ImageViewer({
       setZoom(100);
 
       try {
+
         const blob = await getRecordFile(
           record.id,
           token,
@@ -141,9 +159,11 @@ export default function ImageViewer({
           }
 
           if (err.status === 404) {
+
             setError(
               "画像ファイルが見つからないか、閲覧する権限がありません。"
             );
+
             return;
           }
         }
@@ -164,11 +184,13 @@ export default function ImageViewer({
     void loadImage();
 
     return () => {
+
       controller.abort();
 
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
+
     };
 
   }, [
@@ -192,6 +214,7 @@ export default function ImageViewer({
         )
       : 0;
 
+
   const displayWidth =
     imageWidth * fitScale * (zoom / 100);
 
@@ -199,23 +222,36 @@ export default function ImageViewer({
     imageHeight * fitScale * (zoom / 100);
 
 
+  // 画像の表示サイズが確定しているか
+  const imageReady =
+    !loading &&
+    !error &&
+    imageUrl !== null &&
+    displayWidth > 0 &&
+    displayHeight > 0;
+
+
   function handleZoomIn() {
+
     setZoom((previous) =>
       Math.min(
         previous + ZOOM_STEP,
         MAX_ZOOM
       )
     );
+
   }
 
 
   function handleZoomOut() {
+
     setZoom((previous) =>
       Math.max(
         previous - ZOOM_STEP,
         MIN_ZOOM
       )
     );
+
   }
 
 
@@ -225,13 +261,16 @@ export default function ImageViewer({
 
 
   function handleRetry() {
+
     setReloadCount(
       (previous) => previous + 1
     );
+
   }
 
 
   return (
+
     <div className="image-viewer">
 
       <div
@@ -240,6 +279,7 @@ export default function ImageViewer({
       >
 
         {loading ? (
+
           <div className="viewer-state">
 
             <LoaderCircle
@@ -252,6 +292,7 @@ export default function ImageViewer({
           </div>
 
         ) : error ? (
+
           <div className="viewer-state">
 
             <ImageOff
@@ -266,8 +307,11 @@ export default function ImageViewer({
               className="auth-secondary-button"
               onClick={handleRetry}
             >
+
               <RefreshCw size={16} />
+
               再試行
+
             </button>
 
           </div>
@@ -278,6 +322,7 @@ export default function ImageViewer({
 
             <div
               className="viewer-image-stage"
+
               style={{
                 width: displayWidth || 1,
                 height: displayHeight || 1,
@@ -289,6 +334,7 @@ export default function ImageViewer({
                 alt={record.title}
                 className="viewer-image"
                 draggable={false}
+
                 onLoad={(event) => {
 
                   setImageWidth(
@@ -300,17 +346,31 @@ export default function ImageViewer({
                   );
 
                 }}
+
                 onError={() => {
+
                   setError(
                     "画像を表示できませんでした。"
                   );
+
                 }}
               />
 
-              {/* 
-                今後、この位置に
-                MarkerLayerを追加する
-              */}
+
+              {/* 画像上のマーカーレイヤー */}
+              {imageReady && (
+
+                <MarkerLayer
+                  memos={memos}
+                  showMarkers={showMarkers}
+                  placingMarker={placingMarker}
+                  selectedMemoId={selectedMemoId}
+                  pendingPosition={pendingPosition}
+                  onMarkerClick={onMarkerClick}
+                  onPositionSelect={onPositionSelect}
+                />
+
+              )}
 
             </div>
 
@@ -321,37 +381,40 @@ export default function ImageViewer({
       </div>
 
 
-      {!loading &&
-        !error &&
-        imageUrl &&
-        imageWidth > 0 &&
-        imageHeight > 0 && (
-          <>
+      {imageReady && (
 
-            <ViewerToolbar
-              zoom={zoom}
-              minZoom={MIN_ZOOM}
-              maxZoom={MAX_ZOOM}
-              onZoomIn={handleZoomIn}
-              onZoomOut={handleZoomOut}
-              onReset={handleReset}
-            />
+        <>
 
-            <div className="viewer-file-info">
+          <ViewerToolbar
+            zoom={zoom}
+            minZoom={MIN_ZOOM}
+            maxZoom={MAX_ZOOM}
+            onZoomIn={handleZoomIn}
+            onZoomOut={handleZoomOut}
+            onReset={handleReset}
 
-              <span>
-                {record.original_filename}
-              </span>
+            showMarkers={showMarkers}
+            onToggleMarkers={onToggleMarkers}
+          />
 
-              <span>
-                {imageWidth} × {imageHeight} px
-              </span>
 
-            </div>
+          <div className="viewer-file-info">
 
-          </>
-        )}
+            <span>
+              {record.original_filename}
+            </span>
+
+            <span>
+              {imageWidth} × {imageHeight} px
+            </span>
+
+          </div>
+
+        </>
+
+      )}
 
     </div>
+
   );
 }

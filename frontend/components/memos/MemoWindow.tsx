@@ -1,0 +1,1300 @@
+"use client";
+
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
+import type {
+  PointerEvent,
+  KeyboardEvent,
+  FormEvent,
+} from "react";
+
+import {
+  StickyNote,
+  Minus,
+  Square,
+  X,
+  GripHorizontal,
+  Pencil,
+  Trash2,
+  Save,
+  LoaderCircle,
+  AlertCircle,
+} from "lucide-react";
+
+import MemoDeleteDialog from "./MemoDeleteDialog";
+
+import type {
+  MemoData,
+  MemoUpdate,
+} from "../../types";
+
+
+interface MemoWindowProps {
+  memo: MemoData;
+  saving: boolean;
+  error: string;
+
+  onUpdate: (
+    memoId: number,
+    data: MemoUpdate
+  ) => Promise<MemoData | null>;
+
+  onDelete: (
+    memoId: number
+  ) => Promise<boolean>;
+
+  onClearError: () => void;
+  onClose: () => void;
+}
+
+
+interface Position {
+  x: number;
+  y: number;
+}
+
+
+interface WindowBounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  windowX: number;
+  windowY: number;
+}
+
+
+const WINDOW_WIDTH = 360;
+const WINDOW_MARGIN = 12;
+
+const MAX_TITLE_LENGTH = 100;
+const MAX_CONTENT_LENGTH = 10000;
+
+
+// =========================
+// ウィンドウの移動可能範囲
+// =========================
+
+function getWindowBounds(): WindowBounds {
+
+  const content =
+    document.querySelector(".app-content");
+
+  const main =
+    document.querySelector(".page-content");
+
+  const contentRect =
+    content?.getBoundingClientRect();
+
+  const mainRect =
+    main?.getBoundingClientRect();
+
+  const left = Math.max(
+    0,
+    contentRect?.left ?? 0,
+    mainRect?.left ?? 0,
+  );
+
+  const top = Math.max(
+    0,
+    mainRect?.top ?? 0,
+  );
+
+  const right = Math.min(
+    window.innerWidth,
+    contentRect?.right ?? window.innerWidth,
+    mainRect?.right ?? window.innerWidth,
+  );
+
+  return {
+    left,
+    top,
+    right,
+    bottom: window.innerHeight,
+  };
+
+}
+
+
+// =========================
+// 移動範囲の制限
+// =========================
+
+function clampPosition(
+  position: Position,
+  width: number,
+  height: number,
+): Position {
+
+  const bounds = getWindowBounds();
+
+  const minX =
+    bounds.left + WINDOW_MARGIN;
+
+  const minY =
+    bounds.top + WINDOW_MARGIN;
+
+  const maxX = Math.max(
+    minX,
+    bounds.right - width - WINDOW_MARGIN,
+  );
+
+  const maxY = Math.max(
+    minY,
+    bounds.bottom - height - WINDOW_MARGIN,
+  );
+
+  return {
+
+    x: Math.min(
+      maxX,
+      Math.max(minX, position.x),
+    ),
+
+    y: Math.min(
+      maxY,
+      Math.max(minY, position.y),
+    ),
+
+  };
+
+}
+
+
+// =========================
+// メモウィンドウ
+// =========================
+
+export default function MemoWindow({
+  memo,
+  saving,
+  error,
+  onUpdate,
+  onDelete,
+  onClearError,
+  onClose,
+}: MemoWindowProps) {
+
+  const windowRef =
+    useRef<HTMLElement>(null);
+
+  const dragRef =
+    useRef<DragState | null>(null);
+
+  const initializedRef =
+    useRef(false);
+
+  const operationRef =
+    useRef(false);
+
+
+  const [position, setPosition] =
+    useState<Position>({
+      x: 0,
+      y: 0,
+    });
+
+  const [ready, setReady] =
+    useState(false);
+
+  const [minimized, setMinimized] =
+    useState(false);
+
+  const [dragging, setDragging] =
+    useState(false);
+
+
+  // 編集状態
+  const [editing, setEditing] =
+    useState(false);
+
+  const [draftTitle, setDraftTitle] =
+    useState(memo.title);
+
+  const [draftContent, setDraftContent] =
+    useState(memo.content);
+
+  const [validationError, setValidationError] =
+    useState("");
+
+
+  // 削除確認ダイアログ
+  const [deleteDialogOpen, setDeleteDialogOpen] =
+    useState(false);
+
+
+  // =========================
+  // 初期位置・表示サイズの調整
+  // =========================
+
+  useLayoutEffect(() => {
+
+    const element = windowRef.current;
+
+    if (!element) return;
+
+    function updateGeometry() {
+
+      if (!element) return;
+
+      const bounds = getWindowBounds();
+
+      const availableWidth = Math.max(
+        1,
+        bounds.right -
+          bounds.left -
+          WINDOW_MARGIN * 2,
+      );
+
+      const availableHeight = Math.max(
+        1,
+        bounds.bottom -
+          bounds.top -
+          WINDOW_MARGIN * 2,
+      );
+
+      element.style.width =
+        `${Math.min(
+          WINDOW_WIDTH,
+          availableWidth,
+        )}px`;
+
+      element.style.maxHeight =
+        `${availableHeight}px`;
+
+      const rect =
+        element.getBoundingClientRect();
+
+
+      if (!initializedRef.current) {
+
+        initializedRef.current = true;
+
+        setPosition(
+          clampPosition(
+            {
+              x:
+                bounds.right -
+                rect.width -
+                24,
+
+              y:
+                bounds.top + 24,
+            },
+            rect.width,
+            rect.height,
+          )
+        );
+
+        setReady(true);
+
+        return;
+
+      }
+
+
+      setPosition((previous) => {
+
+        const next = clampPosition(
+          previous,
+          rect.width,
+          rect.height,
+        );
+
+        if (
+          next.x === previous.x &&
+          next.y === previous.y
+        ) {
+          return previous;
+        }
+
+        return next;
+
+      });
+
+    }
+
+
+    updateGeometry();
+
+    const observer =
+      new ResizeObserver(updateGeometry);
+
+    observer.observe(element);
+
+    const content =
+      document.querySelector(".app-content");
+
+    if (content) {
+      observer.observe(content);
+    }
+
+    window.addEventListener(
+      "resize",
+      updateGeometry,
+    );
+
+    window.addEventListener(
+      "scroll",
+      updateGeometry,
+      { passive: true },
+    );
+
+    return () => {
+
+      observer.disconnect();
+
+      window.removeEventListener(
+        "resize",
+        updateGeometry,
+      );
+
+      window.removeEventListener(
+        "scroll",
+        updateGeometry,
+      );
+
+    };
+
+  }, [
+    minimized,
+    editing,
+  ]);
+
+
+  // =========================
+  // ドラッグ開始
+  // =========================
+
+  function handlePointerDown(
+    event: PointerEvent<HTMLDivElement>
+  ) {
+
+    if (
+      !event.isPrimary ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    const target = event.target;
+
+    if (
+      target instanceof Element &&
+      target.closest("button")
+    ) {
+      return;
+    }
+
+    const element = windowRef.current;
+
+    if (!element) return;
+
+    const rect =
+      element.getBoundingClientRect();
+
+    event.preventDefault();
+
+    event.currentTarget.setPointerCapture(
+      event.pointerId
+    );
+
+    dragRef.current = {
+
+      pointerId: event.pointerId,
+
+      startX: event.clientX,
+      startY: event.clientY,
+
+      windowX: rect.left,
+      windowY: rect.top,
+
+    };
+
+    setDragging(true);
+
+  }
+
+
+  // =========================
+  // ドラッグ中
+  // =========================
+
+  function handlePointerMove(
+    event: PointerEvent<HTMLDivElement>
+  ) {
+
+    const drag = dragRef.current;
+
+    const element = windowRef.current;
+
+    if (
+      !drag ||
+      !element ||
+      drag.pointerId !== event.pointerId
+    ) {
+      return;
+    }
+
+    const deltaX =
+      event.clientX - drag.startX;
+
+    const deltaY =
+      event.clientY - drag.startY;
+
+    const rect =
+      element.getBoundingClientRect();
+
+    const nextPosition = clampPosition(
+      {
+        x: drag.windowX + deltaX,
+        y: drag.windowY + deltaY,
+      },
+      rect.width,
+      rect.height,
+    );
+
+    setPosition(nextPosition);
+
+  }
+
+
+  // =========================
+  // ドラッグ終了
+  // =========================
+
+  function handlePointerEnd(
+    event: PointerEvent<HTMLDivElement>
+  ) {
+
+    if (
+      dragRef.current?.pointerId !==
+      event.pointerId
+    ) {
+      return;
+    }
+
+    dragRef.current = null;
+
+    setDragging(false);
+
+    if (
+      event.currentTarget.hasPointerCapture(
+        event.pointerId
+      )
+    ) {
+
+      event.currentTarget.releasePointerCapture(
+        event.pointerId
+      );
+
+    }
+
+  }
+
+
+  // =========================
+  // キーボードでの移動
+  // =========================
+
+  function handleKeyDown(
+    event: KeyboardEvent<HTMLDivElement>
+  ) {
+
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    const element = windowRef.current;
+
+    if (!element) return;
+
+    const step = event.shiftKey ? 40 : 10;
+
+    let dx = 0;
+    let dy = 0;
+
+    switch (event.key) {
+
+      case "ArrowLeft":
+        dx = -step;
+        break;
+
+      case "ArrowRight":
+        dx = step;
+        break;
+
+      case "ArrowUp":
+        dy = -step;
+        break;
+
+      case "ArrowDown":
+        dy = step;
+        break;
+
+      default:
+        return;
+
+    }
+
+    event.preventDefault();
+
+    const rect =
+      element.getBoundingClientRect();
+
+    setPosition((previous) =>
+      clampPosition(
+        {
+          x: previous.x + dx,
+          y: previous.y + dy,
+        },
+        rect.width,
+        rect.height,
+      )
+    );
+
+  }
+
+
+  // =========================
+  // 編集開始
+  // =========================
+
+  function handleStartEdit() {
+
+    if (saving || operationRef.current) {
+      return;
+    }
+
+    onClearError();
+
+    setValidationError("");
+
+    setDraftTitle(memo.title);
+
+    setDraftContent(memo.content);
+
+    setEditing(true);
+
+  }
+
+
+  // =========================
+  // 編集キャンセル
+  // =========================
+
+  function handleCancelEdit() {
+
+    if (saving || operationRef.current) {
+      return;
+    }
+
+    setDraftTitle(memo.title);
+
+    setDraftContent(memo.content);
+
+    setValidationError("");
+
+    onClearError();
+
+    setEditing(false);
+
+  }
+
+
+  // =========================
+  // 編集内容の保存
+  // =========================
+
+  async function handleSave(
+    event: FormEvent<HTMLFormElement>
+  ) {
+
+    event.preventDefault();
+
+    if (saving || operationRef.current) {
+      return;
+    }
+
+    setValidationError("");
+
+    const title = draftTitle.trim();
+
+    if (!title) {
+
+      setValidationError(
+        "タイトルを入力してください。"
+      );
+
+      return;
+
+    }
+
+    if (title.length > MAX_TITLE_LENGTH) {
+
+      setValidationError(
+        "タイトルは100文字以内で入力してください。"
+      );
+
+      return;
+
+    }
+
+    if (
+      draftContent.length > MAX_CONTENT_LENGTH
+    ) {
+
+      setValidationError(
+        "本文は10000文字以内で入力してください。"
+      );
+
+      return;
+
+    }
+
+
+    // 変更された項目だけを送信
+    const data: MemoUpdate = {};
+
+    if (title !== memo.title) {
+      data.title = title;
+    }
+
+    if (draftContent !== memo.content) {
+      data.content = draftContent;
+    }
+
+
+    // 変更がない場合はAPIを呼び出さない
+    if (Object.keys(data).length === 0) {
+
+      setEditing(false);
+
+      onClearError();
+
+      return;
+
+    }
+
+
+    operationRef.current = true;
+
+    try {
+
+      const updatedMemo = await onUpdate(
+        memo.id,
+        data,
+      );
+
+      if (!updatedMemo) {
+        return;
+      }
+
+      setDraftTitle(updatedMemo.title);
+
+      setDraftContent(updatedMemo.content);
+
+      setEditing(false);
+
+    } finally {
+
+      operationRef.current = false;
+
+    }
+
+  }
+
+
+  // =========================
+  // 削除確認
+  // =========================
+
+  function handleOpenDelete() {
+
+    if (saving || operationRef.current) {
+      return;
+    }
+
+    onClearError();
+
+    setDeleteDialogOpen(true);
+
+  }
+
+
+  function handleCancelDelete() {
+
+    if (saving || operationRef.current) {
+      return;
+    }
+
+    setDeleteDialogOpen(false);
+
+    onClearError();
+
+  }
+
+
+  // =========================
+  // メモ削除
+  // =========================
+
+  async function handleDelete() {
+
+    if (saving || operationRef.current) {
+      return;
+    }
+
+    operationRef.current = true;
+
+    try {
+
+      const success = await onDelete(
+        memo.id
+      );
+
+      if (!success) {
+        return;
+      }
+
+      setDeleteDialogOpen(false);
+
+      onClose();
+
+    } finally {
+
+      operationRef.current = false;
+
+    }
+
+  }
+
+
+  // =========================
+  // ウィンドウを閉じる
+  // =========================
+
+  function handleClose() {
+
+    if (
+      saving ||
+      operationRef.current ||
+      editing ||
+      deleteDialogOpen
+    ) {
+      return;
+    }
+
+    onClearError();
+
+    onClose();
+
+  }
+
+
+  // =========================
+  // Escキーによる操作
+  // =========================
+
+  useEffect(() => {
+
+    function handleEscape(
+      event: globalThis.KeyboardEvent
+    ) {
+
+      if (
+        event.key !== "Escape" ||
+        saving ||
+        operationRef.current ||
+        document.querySelector("dialog[open]")
+      ) {
+        return;
+      }
+
+      if (editing) {
+
+        setDraftTitle(memo.title);
+
+        setDraftContent(memo.content);
+
+        setValidationError("");
+
+        onClearError();
+
+        setEditing(false);
+
+        return;
+
+      }
+
+      onClose();
+
+    }
+
+    window.addEventListener(
+      "keydown",
+      handleEscape,
+    );
+
+    return () => {
+
+      window.removeEventListener(
+        "keydown",
+        handleEscape,
+      );
+
+    };
+
+  }, [
+    saving,
+    editing,
+    memo.title,
+    memo.content,
+    onClearError,
+    onClose,
+  ]);
+
+
+  const displayedError =
+    validationError || error;
+
+
+  return (
+
+    <>
+
+      <section
+        ref={windowRef}
+
+        className={[
+          "memo-window",
+
+          minimized
+            ? "memo-window-minimized"
+            : "",
+
+          dragging
+            ? "memo-window-dragging"
+            : "",
+
+          editing
+            ? "memo-window-editing"
+            : "",
+
+        ].filter(Boolean).join(" ")}
+
+        style={{
+          left: position.x,
+          top: position.y,
+
+          visibility:
+            ready ? "visible" : "hidden",
+        }}
+
+        role="dialog"
+        aria-modal={false}
+        aria-label={memo.title}
+      >
+
+        {/* タイトルバー */}
+        <div
+          className="memo-window-header"
+
+          tabIndex={0}
+
+          aria-label="メモウィンドウの移動。矢印キーでも移動できます。"
+
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          onLostPointerCapture={handlePointerEnd}
+
+          onKeyDown={handleKeyDown}
+        >
+
+          <div className="memo-window-heading">
+
+            {editing ? (
+
+              <Pencil size={18} />
+
+            ) : (
+
+              <StickyNote
+                size={18}
+                strokeWidth={1.6}
+              />
+
+            )}
+
+            <h3 title={memo.title}>
+
+              {editing
+                ? "メモを編集中"
+                : memo.title}
+
+            </h3>
+
+          </div>
+
+
+          <GripHorizontal
+            size={18}
+            className="memo-window-grip"
+            aria-hidden="true"
+          />
+
+
+          <div className="memo-window-controls">
+
+            <button
+              type="button"
+              className="memo-window-control"
+
+              aria-label={
+                minimized
+                  ? "メモを元のサイズに戻す"
+                  : "メモを最小化"
+              }
+
+              title={
+                minimized
+                  ? "元に戻す"
+                  : "最小化"
+              }
+
+              aria-expanded={!minimized}
+
+              disabled={editing || saving}
+
+              onClick={() => {
+
+                setMinimized(
+                  (previous) => !previous
+                );
+
+              }}
+            >
+
+              {minimized ? (
+
+                <Square size={15} />
+
+              ) : (
+
+                <Minus size={18} />
+
+              )}
+
+            </button>
+
+
+            <button
+              type="button"
+              className="memo-window-control memo-window-close"
+
+              aria-label="メモを閉じる"
+
+              title={
+                editing
+                  ? "編集を終了してから閉じてください"
+                  : "閉じる"
+              }
+
+              disabled={editing || saving}
+
+              onClick={handleClose}
+            >
+
+              <X size={19} />
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        {!minimized && (
+
+          editing ? (
+
+            // =========================
+            // 編集モード
+            // =========================
+
+            <form
+              className="memo-window-edit-form"
+              onSubmit={handleSave}
+            >
+
+              <div className="memo-window-body">
+
+                <div className="memo-create-field">
+
+                  <div className="memo-create-label">
+
+                    <label htmlFor="memo-edit-title">
+                      タイトル
+                    </label>
+
+                    <span className="memo-create-required">
+                      必須
+                    </span>
+
+                  </div>
+
+                  <input
+                    id="memo-edit-title"
+                    type="text"
+                    value={draftTitle}
+                    maxLength={MAX_TITLE_LENGTH}
+                    disabled={saving}
+                    required
+                    autoFocus
+
+                    onChange={(event) => {
+
+                      setDraftTitle(
+                        event.target.value
+                      );
+
+                      setValidationError("");
+
+                    }}
+                  />
+
+                  <span className="memo-create-count">
+
+                    {draftTitle.length} / {MAX_TITLE_LENGTH}
+
+                  </span>
+
+                </div>
+
+
+                <div className="memo-create-field">
+
+                  <div className="memo-create-label">
+
+                    <label htmlFor="memo-edit-content">
+                      本文
+                    </label>
+
+                  </div>
+
+                  <textarea
+                    id="memo-edit-content"
+                    value={draftContent}
+                    maxLength={MAX_CONTENT_LENGTH}
+                    disabled={saving}
+                    rows={6}
+
+                    onChange={(event) => {
+
+                      setDraftContent(
+                        event.target.value
+                      );
+
+                      setValidationError("");
+
+                    }}
+                  />
+
+                  <span className="memo-create-count">
+
+                    {draftContent.length} / {MAX_CONTENT_LENGTH}
+
+                  </span>
+
+                </div>
+
+
+                {displayedError && (
+
+                  <div
+                    className="memo-create-error"
+                    role="alert"
+                  >
+
+                    <AlertCircle size={18} />
+
+                    <span>
+                      {displayedError}
+                    </span>
+
+                  </div>
+
+                )}
+
+              </div>
+
+
+              <div className="memo-window-edit-actions">
+
+                <button
+                  type="button"
+                  className="memo-create-cancel"
+                  disabled={saving}
+                  onClick={handleCancelEdit}
+                >
+
+                  キャンセル
+
+                </button>
+
+
+                <button
+                  type="submit"
+                  className="memo-create-save"
+
+                  disabled={
+                    saving ||
+                    !draftTitle.trim()
+                  }
+                >
+
+                  {saving ? (
+
+                    <>
+
+                      <LoaderCircle
+                        size={16}
+                        className="auth-spinner"
+                      />
+
+                      保存中...
+
+                    </>
+
+                  ) : (
+
+                    <>
+
+                      <Save size={16} />
+
+                      保存
+
+                    </>
+
+                  )}
+
+                </button>
+
+              </div>
+
+            </form>
+
+          ) : (
+
+            // =========================
+            // 閲覧モード
+            // =========================
+
+            <>
+
+              <div className="memo-window-body">
+
+                {memo.content ? (
+
+                  <p className="memo-window-content">
+
+                    {memo.content}
+
+                  </p>
+
+                ) : (
+
+                  <p className="memo-window-empty">
+
+                    本文はありません。
+
+                  </p>
+
+                )}
+
+              </div>
+
+
+              <div className="memo-window-footer">
+
+                <span>
+
+                  {memo.page_number}ページ目のメモ
+
+                </span>
+
+              </div>
+
+
+              <div className="memo-window-actions">
+
+                <button
+                  type="button"
+                  className="memo-window-action-button"
+                  disabled={saving}
+                  onClick={handleStartEdit}
+                >
+
+                  <Pencil size={16} />
+
+                  編集
+
+                </button>
+
+
+                <button
+                  type="button"
+                  className="memo-window-action-button memo-window-delete-button"
+                  disabled={saving}
+                  onClick={handleOpenDelete}
+                >
+
+                  <Trash2 size={16} />
+
+                  削除
+
+                </button>
+
+              </div>
+
+            </>
+
+          )
+
+        )}
+
+      </section>
+
+
+      {deleteDialogOpen && (
+
+        <MemoDeleteDialog
+          memo={memo}
+          saving={saving}
+          error={error}
+
+          onConfirm={handleDelete}
+          onCancel={handleCancelDelete}
+        />
+
+      )}
+
+    </>
+
+  );
+
+}
