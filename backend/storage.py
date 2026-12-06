@@ -4,25 +4,44 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
-from PIL import Image
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 from pypdf import PdfReader
+
+
+# PillowでHEIC・HEIFを読み込めるようにする
+register_heif_opener()
 
 
 # ファイルの保存先
 STORAGE_DIR = Path(os.environ["RECORD_STORAGE_DIR"])
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
-# 最大ファイルサイズ（20 MiB）
-MAX_FILE_SIZE = 20 * 1024 * 1024
+# 最大ファイルサイズ（20 MB）
+MAX_FILE_SIZE = 20 * 1000 * 1000
 
-# 対応する画像形式
+# 展開後の最大画素数（50メガピクセル）
+MAX_IMAGE_PIXELS = 50_000_000
+
+# 対応する画像形式と保存時の拡張子
 IMAGE_FORMATS = {
     "JPEG": ".jpg",
     "PNG": ".png",
+    "WEBP": ".webp",
+    "HEIF": ".jpg",
+    "HEIC": ".jpg",
+}
+
+# JPEGに変換する画像形式
+CONVERT_TO_JPEG = {
+    "HEIF",
+    "HEIC",
 }
 
 
-def validate_file(file: UploadFile) -> tuple[str, str, int]:
+def validate_file(
+    file: UploadFile,
+) -> tuple[str, str, int]:
     """
     ファイル形式を検証する。
 
@@ -64,11 +83,38 @@ def validate_file(file: UploadFile) -> tuple[str, str, int]:
             image_format = image.format
 
             if image_format not in IMAGE_FORMATS:
-                raise ValueError("Unsupported image format")
+                raise ValueError(
+                    "Unsupported image format"
+                )
+
+            width, height = image.size
+
+            if width * height > MAX_IMAGE_PIXELS:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Image resolution is too large",
+                )
+
+            # HEIFは主画像を使用する。
+            # その他の複数フレーム画像は拒否する。
+            if (
+                image_format not in CONVERT_TO_JPEG
+                and getattr(image, "n_frames", 1) > 1
+            ):
+                raise ValueError(
+                    "Animated images are not supported"
+                )
 
             image.verify()
 
-        return "image", IMAGE_FORMATS[image_format], 1
+        return (
+            "image",
+            IMAGE_FORMATS[image_format],
+            1,
+        )
+
+    except HTTPException:
+        raise
 
     except Exception as exc:
         raise HTTPException(
@@ -80,7 +126,42 @@ def validate_file(file: UploadFile) -> tuple[str, str, int]:
         file.file.seek(0)
 
 
-def save_file(file: UploadFile) -> tuple[str, str, int]:
+def convert_to_jpeg(
+    file: UploadFile,
+    destination,
+) -> None:
+    """
+    HEIC・HEIF画像をJPEGに変換する。
+    """
+
+    file.file.seek(0)
+
+    try:
+        with Image.open(file.file) as image:
+
+            # EXIF情報に基づいて画像の向きを補正
+            corrected_image = ImageOps.exif_transpose(
+                image
+            )
+
+            # JPEGで保存できるRGB形式に変換
+            rgb_image = corrected_image.convert("RGB")
+
+            rgb_image.save(
+                destination,
+                format="JPEG",
+                quality=95,
+                subsampling=0,
+                optimize=True,
+            )
+
+    finally:
+        file.file.seek(0)
+
+
+def save_file(
+    file: UploadFile,
+) -> tuple[str, str, int]:
     """
     ファイルを検証して保存する。
 
@@ -102,29 +183,85 @@ def save_file(file: UploadFile) -> tuple[str, str, int]:
     if file_size > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="File size exceeds 20 MiB",
+            detail="File size exceeds 20 MB",
         )
 
     # ファイル形式の検証
-    file_type, extension, page_count = validate_file(file)
+    file_type, extension, page_count = validate_file(
+        file
+    )
+
+    # JPEGへの変換が必要か確認
+    requires_conversion = False
+
+    if file_type == "image":
+        try:
+            with Image.open(file.file) as image:
+                requires_conversion = (
+                    image.format in CONVERT_TO_JPEG
+                )
+
+        except Exception as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid image",
+            ) from exc
+
+        finally:
+            file.file.seek(0)
 
     # 保存用ファイル名の生成
     filename = f"{uuid4().hex}{extension}"
     file_path = STORAGE_DIR / filename
 
     # ファイルの保存
+    created = False
+
     try:
         with file_path.open("xb") as destination:
-            while chunk := file.file.read(1024 * 1024):
-                destination.write(chunk)
+            created = True
+
+            if requires_conversion:
+                convert_to_jpeg(
+                    file,
+                    destination,
+                )
+
+            else:
+                while chunk := file.file.read(
+                    1024 * 1024
+                ):
+                    destination.write(chunk)
+
+        # JPEG変換後のファイルサイズも確認
+        if file_path.stat().st_size > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="Saved file exceeds 20 MB",
+            )
+
+    except HTTPException:
+        if created:
+            file_path.unlink(missing_ok=True)
+
+        raise
 
     except OSError as exc:
-        if not isinstance(exc, FileExistsError):
+        if created:
             file_path.unlink(missing_ok=True)
 
         raise HTTPException(
             status_code=500,
-            detail="Failed to save file",
+            detail="Failed to process or save file",
+        ) from exc
+
+    except Exception as exc:
+        if created:
+            file_path.unlink(missing_ok=True)
+
+        raise HTTPException(
+            status_code=400,
+            detail="Failed to convert image",
         ) from exc
 
     return filename, file_type, page_count

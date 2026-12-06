@@ -1,12 +1,18 @@
 
+import logging
+from datetime import datetime, timezone
+from pathlib import Path
+
 from fastapi import (
     APIRouter,
     Depends,
     File,
     Form,
     HTTPException,
+    Response,
     UploadFile,
 )
+from fastapi.responses import FileResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 
@@ -15,21 +21,17 @@ from dependencies import get_current_user
 from models import Record, User, Memo, RecordShare
 from schemas import RecordRead, RecordUpdate
 from storage import STORAGE_DIR, save_file, delete_file
-from fastapi.responses import FileResponse
-from datetime import datetime, timezone
-import logging
-
-from fastapi import Response
-
 
 
 router = APIRouter(
     prefix="/records",
     tags=["Records"],
 )
+
 logger = logging.getLogger(__name__)
 
 
+# 写真・PDFをアップロードするAPI
 @router.post(
     "",
     response_model=RecordRead,
@@ -51,6 +53,7 @@ def upload_record(
         )
 
     # ファイルの検証と保存
+    # HEIC・HEIFの場合はJPEGへ変換して保存
     filename, file_type, page_count = save_file(file)
 
     # Recordオブジェクトの作成
@@ -97,6 +100,7 @@ def get_records(
     ).all()
 
     return records
+
 
 # 指定された記録を取得し、所有者を確認する
 def get_owned_record(
@@ -166,14 +170,19 @@ def get_record_file(
             detail="File not found",
         )
 
+    # 保存されているファイルの拡張子
+    extension = file_path.suffix.lower()
+
     # ファイル形式に対応するMIMEタイプ
     media_types = {
         ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
         ".png": "image/png",
+        ".webp": "image/webp",
         ".pdf": "application/pdf",
     }
 
-    media_type = media_types.get(file_path.suffix.lower())
+    media_type = media_types.get(extension)
 
     if media_type is None:
         raise HTTPException(
@@ -181,18 +190,29 @@ def get_record_file(
             detail="Unsupported stored file type",
         )
 
+    # 元のファイル名を取得
+    response_filename = Path(
+        record.original_filename
+    ).name
+
+    # 保存形式と元の拡張子が異なる場合は補正
+    # 例: IMG_2026.HEIC → IMG_2026.jpg
+    if Path(response_filename).suffix.lower() != extension:
+        response_filename = Path(
+            response_filename
+        ).with_suffix(extension).name
+
     # ファイル本体を返す
     return FileResponse(
         path=file_path,
         media_type=media_type,
-        filename=record.original_filename,
+        filename=response_filename,
         content_disposition_type="inline",
         headers={
             "Cache-Control": "private, no-store",
             "X-Content-Type-Options": "nosniff",
         },
     )
-
 
 
 # 記録情報を編集するAPI
