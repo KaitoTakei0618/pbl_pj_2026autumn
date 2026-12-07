@@ -1,3 +1,5 @@
+import os
+
 from fastapi import (
     Depends,
     FastAPI,
@@ -23,14 +25,25 @@ from routers import (
 )
 
 
-app = FastAPI()
+# 環境変数からCORSの許可オリジンを取得
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000"
+    ).split(",")
+    if origin.strip()
+]
+
+
+app = FastAPI(
+    root_path=os.getenv("API_ROOT_PATH", ""),
+)
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000"
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=False,
     allow_methods=[
         "GET",
