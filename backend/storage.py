@@ -29,12 +29,15 @@ IMAGE_FORMATS = {
     "WEBP": ".webp",
     "HEIF": ".jpg",
     "HEIC": ".jpg",
+    "MPO": ".jpg",
 }
+
 
 # JPEGに変換する画像形式
 CONVERT_TO_JPEG = {
     "HEIF",
     "HEIC",
+    "MPO",
 }
 
 
@@ -101,6 +104,10 @@ def validate_file(
                     "Unsupported image format"
                 )
 
+            # MPOの場合は先頭画像を使用する
+            if image_format == "MPO":
+                image.seek(0)
+
             width, height = image.size
 
             if width * height > MAX_IMAGE_PIXELS:
@@ -109,7 +116,7 @@ def validate_file(
                     detail="Image resolution is too large",
                 )
 
-            # HEIFは主画像を使用する。
+            # HEIC・HEIF・MPOはJPEGに変換する。
             # その他の複数フレーム画像は拒否する。
             if (
                 image_format not in CONVERT_TO_JPEG
@@ -145,13 +152,17 @@ def convert_to_jpeg(
     destination,
 ) -> None:
     """
-    HEIC・HEIF画像をJPEGに変換する。
+    HEIC・HEIF・MPO画像をJPEGに変換する。
     """
 
     file.file.seek(0)
 
     try:
         with Image.open(file.file) as image:
+
+            # MPOの場合は先頭画像を使用する
+            if image.format == "MPO":
+                image.seek(0)
 
             # EXIF情報に基づいて画像の向きを補正
             corrected_image = ImageOps.exif_transpose(
