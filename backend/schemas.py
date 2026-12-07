@@ -31,10 +31,33 @@ class UserRead(BaseModel):
     email: EmailStr
     created_at: datetime
 
+    avatar_path: str | None = None
+
 
 class UserPublicRead(BaseModel):
     public_id: str
     display_name: str
+
+
+class UserUpdate(BaseModel):
+
+    display_name: str = Field(
+        min_length=1,
+        max_length=50,
+    )
+
+
+class PasswordUpdate(BaseModel):
+
+    current_password: str = Field(
+        min_length=8,
+        max_length=128,
+    )
+
+    new_password: str = Field(
+        min_length=8,
+        max_length=128,
+    )
 
 
 # =========================

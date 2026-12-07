@@ -7,6 +7,7 @@ export interface User {
   display_name: string;
   email: string;
   created_at: string;
+  avatar_path: string | null;
 }
 
 export interface UserCreate {
@@ -18,6 +19,15 @@ export interface UserCreate {
 export interface UserPublicData {
   public_id: string;
   display_name: string;
+}
+
+export interface UserUpdate {
+  display_name: string;
+}
+
+export interface PasswordUpdate {
+  current_password: string;
+  new_password: string;
 }
 
 
