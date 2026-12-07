@@ -5492,3 +5492,760 @@ textarea:focus-visible {
   }
 
 }
+
+/* ========================================
+   Record Share Dialog
+======================================== */
+
+.record-share-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+
+/* 共有対象の記録 */
+
+.record-share-target {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 15px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.record-share-target-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  color: var(--primary);
+  background: var(--old-film);
+  border-radius: var(--radius-sm);
+}
+
+.record-share-target-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.record-share-target-info strong {
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.record-share-target-info span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.record-share-help {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* 公開ID検索 */
+
+.record-share-search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.record-share-search-form label {
+  color: var(--foreground);
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.record-share-search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.record-share-search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-share-search-row button {
+  flex-shrink: 0;
+  justify-content: center;
+
+  white-space: nowrap;
+}
+
+
+/* ユーザー検索結果 */
+
+.record-share-result {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 16px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.record-share-section-label {
+  color: var(--muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.record-share-user-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.record-share-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  color: var(--primary);
+  background: var(--old-film);
+  border-radius: 50%;
+}
+
+.record-share-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.record-share-user-info strong {
+  color: var(--foreground);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.record-share-user-info span {
+  color: var(--muted);
+
+  font-size: 11px;
+
+  overflow-wrap: anywhere;
+}
+
+.record-share-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.record-share-already {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 10px;
+
+  color: var(--primary);
+  background: rgba(52, 61, 53, 0.07);
+
+  border-radius: var(--radius-sm);
+
+  font-size: 13px;
+}
+
+
+/* 共有成功通知 */
+
+.record-share-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+
+  padding: 12px;
+
+  color: var(--primary);
+  background: rgba(52, 61, 53, 0.07);
+
+  border: 1px solid rgba(52, 61, 53, 0.15);
+  border-radius: var(--radius-sm);
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.record-share-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+
+/* 共有相手一覧 */
+
+.record-share-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding-top: 18px;
+
+  border-top: 1px solid var(--border);
+}
+
+.record-share-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.record-share-list-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  color: var(--primary);
+}
+
+.record-share-list-title h3 {
+  margin: 0;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.record-share-list-title span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.record-share-users {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  max-height: 240px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.record-share-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 10px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.record-share-public-id {
+  font-family: monospace;
+  font-size: 10px;
+}
+
+.record-share-user-info .record-share-permission {
+  align-self: flex-start;
+
+  padding: 3px 7px;
+
+  color: var(--primary);
+  background: rgba(52, 61, 53, 0.08);
+
+  border-radius: 4px;
+
+  font-size: 10px;
+}
+
+
+/* 共有解除ボタン */
+
+.record-share-revoke-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  flex-shrink: 0;
+
+  padding: 8px 10px;
+
+  color: var(--danger);
+  background: transparent;
+
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+
+  font-family: inherit;
+  font-size: 11px;
+
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background var(--transition),
+    color var(--transition);
+}
+
+.record-share-revoke-button:hover:not(:disabled) {
+  color: var(--surface);
+  background: var(--danger);
+}
+
+.record-share-revoke-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* 一覧の読み込み・空状態 */
+
+.record-share-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 24px 12px;
+
+  color: var(--muted);
+
+  text-align: center;
+
+  background: var(--background);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+}
+
+.record-share-state p {
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+
+/* 共有解除確認ダイアログ */
+
+.record-share-revoke-dialog {
+  position: fixed;
+  inset: 0;
+
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 24px;
+
+  color: var(--foreground);
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.2);
+
+  overflow-y: auto;
+}
+
+.record-share-revoke-dialog::backdrop {
+  background: rgba(30, 35, 30, 0.48);
+}
+
+.record-share-revoke-dialog h2 {
+  margin: 0;
+
+  color: var(--foreground);
+
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+
+.record-share-revoke-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* モバイル対応 */
+
+@media (max-width: 480px) {
+
+  .record-share-content {
+    gap: 16px;
+  }
+
+  .record-share-target {
+    padding: 12px;
+  }
+
+  .record-share-search-row {
+    gap: 6px;
+  }
+
+  .record-share-search-row button {
+    padding-inline: 12px;
+  }
+
+  .record-share-list-item {
+    flex-wrap: wrap;
+  }
+
+  .record-share-list-item .record-share-user-info {
+    flex: 1;
+  }
+
+  .record-share-revoke-button {
+    margin-left: auto;
+  }
+
+  .record-share-revoke-dialog {
+    padding: 20px;
+  }
+
+}
+/* ========================================
+   Shared Records Page
+======================================== */
+
+
+/* 共有ページのタブ */
+
+.shared-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+
+  padding: 6px;
+
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.shared-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  flex: 1;
+  min-width: 0;
+
+  padding: 15px 18px;
+
+  color: var(--muted);
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    color var(--transition),
+    background var(--transition),
+    border-color var(--transition);
+}
+
+.shared-tab > svg {
+  flex-shrink: 0;
+}
+
+.shared-tab:hover:not(.active) {
+  color: var(--primary);
+  background: var(--background);
+}
+
+.shared-tab.active {
+  color: var(--sidebar-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.shared-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/* タブ内の記録件数 */
+
+.shared-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 24px;
+  height: 24px;
+
+  padding: 0 7px;
+
+  color: var(--primary);
+  background: rgba(52, 61, 53, 0.08);
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.shared-tab.active .shared-tab-count {
+  color: var(--sidebar-foreground);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+
+/* タブの説明 */
+
+.shared-tab-description {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 14px 16px;
+
+  color: var(--muted);
+  background: rgba(52, 61, 53, 0.035);
+
+  border-left: 3px solid var(--faded-blue);
+  border-radius: var(--radius-sm);
+}
+
+.shared-tab-description svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.shared-tab-description p {
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+
+/* ========================================
+   Shared Record Card
+======================================== */
+
+.record-card-share-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin-top: 14px;
+  padding-top: 13px;
+
+  border-top: 1px solid var(--border);
+}
+
+
+/* 共有情報の見出し */
+
+.record-card-share-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--muted);
+
+  font-size: 11px;
+}
+
+.record-card-share-heading svg {
+  flex-shrink: 0;
+}
+
+.record-card-share-count {
+  margin-left: auto;
+
+  color: var(--primary);
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* 共有相手の一覧 */
+
+.record-card-share-names {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.record-card-share-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  max-width: 100%;
+
+  padding: 5px 8px;
+
+  color: var(--primary);
+  background: var(--background);
+
+  border: 1px solid var(--border);
+  border-radius: 20px;
+
+  font-size: 11px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.record-card-share-name svg {
+  flex-shrink: 0;
+}
+
+.record-card-share-more {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+/* 共有元のユーザー */
+
+.record-card-share-owner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.record-card-share-owner strong {
+  min-width: 0;
+
+  color: var(--foreground);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* 閲覧専用表示 */
+
+.record-card-view-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  flex-shrink: 0;
+
+  padding: 5px 8px;
+
+  color: var(--primary);
+  background: rgba(52, 61, 53, 0.08);
+
+  border-radius: 4px;
+
+  font-size: 10px;
+
+  white-space: nowrap;
+}
+
+
+/* モバイル対応 */
+
+@media (max-width: 600px) {
+
+  .shared-tabs {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .shared-tab {
+    gap: 5px;
+
+    padding: 12px 6px;
+
+    font-size: 12px;
+  }
+
+  .shared-tab > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .shared-tab-count {
+    min-width: 19px;
+    height: 19px;
+
+    padding: 0 5px;
+
+    font-size: 10px;
+  }
+
+  .shared-tab-description {
+    padding: 12px;
+  }
+
+  .shared-tab-description p {
+    font-size: 12px;
+  }
+
+  .record-card-share-info {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .record-card-share-owner strong {
+    font-size: 12px;
+  }
+
+}

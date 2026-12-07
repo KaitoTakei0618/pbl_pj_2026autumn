@@ -25,19 +25,24 @@ from models import (
 
 from schemas import (
     RecordRead,
+    RecordDetailRead,
     RecordUpdate,
 )
 
 from storage import (
     STORAGE_DIR,
     save_file,
-    delete_file,
 )
 
 from deletion import (
     delete_record_data,
     cleanup_attachment_files,
     cleanup_record_file,
+)
+
+from permissions import (
+    get_owned_record,
+    get_readable_record,
 )
 
 
@@ -155,46 +160,12 @@ def get_records(
 
 
 # =========================
-# 記録の所有権確認
-# =========================
-
-def get_owned_record(
-    record_id: int,
-    current_user: User,
-    session: Session,
-    *,
-    for_update: bool = False,
-) -> Record:
-
-    statement = select(Record).where(
-        Record.id == record_id,
-        Record.user_id == current_user.id,
-    )
-
-    if for_update:
-
-        statement = statement.with_for_update()
-
-    record = session.exec(
-        statement
-    ).first()
-
-    if record is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Record not found",
-        )
-
-    return record
-
-
-# =========================
 # 記録情報取得
 # =========================
 
 @router.get(
     "/{record_id}",
-    response_model=RecordRead,
+    response_model=RecordDetailRead,
 )
 def get_record(
     record_id: int,
@@ -208,10 +179,25 @@ def get_record(
     ),
 ):
 
-    return get_owned_record(
+    # 所有者または共有相手であることを確認
+    record = get_readable_record(
         record_id,
         current_user,
         session,
+    )
+
+    # 所有者かどうかを含めて返す
+    return RecordDetailRead(
+        id=record.id,
+        title=record.title,
+        file_type=record.file_type,
+        original_filename=record.original_filename,
+        page_count=record.page_count,
+        created_at=record.created_at,
+        updated_at=record.updated_at,
+        is_owner=(
+            record.user_id == current_user.id
+        ),
     )
 
 
@@ -234,8 +220,8 @@ def get_record_file(
     ),
 ):
 
-    # 記録の取得と所有者の確認
-    record = get_owned_record(
+    # 所有者または共有相手であることを確認
+    record = get_readable_record(
         record_id,
         current_user,
         session,
@@ -335,7 +321,7 @@ def update_record(
     ),
 ):
 
-    # 記録の取得と所有者の確認
+    # 所有者のみ更新可能
     record = get_owned_record(
         record_id,
         current_user,

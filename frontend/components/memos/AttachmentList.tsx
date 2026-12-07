@@ -34,7 +34,6 @@ import type {
 
 interface AttachmentDeleteDialogProps {
   attachment: AttachmentData;
-
   deleting: boolean;
   error: string;
 
@@ -66,70 +65,50 @@ function AttachmentDeleteDialog({
     }
 
     return () => {
-
       if (dialog.open) {
         dialog.close();
       }
-
     };
 
   }, []);
 
 
   function handleCancel() {
-
     if (!deleting) {
       onCancel();
     }
-
   }
 
 
   return (
-
     <dialog
       ref={dialogRef}
       className="memo-delete-dialog"
       aria-labelledby="attachment-delete-title"
-
       onCancel={(event) => {
-
         event.preventDefault();
-
         handleCancel();
-
       }}
     >
 
       <div className="memo-delete-body">
 
         <div className="memo-delete-icon">
-
           <AlertTriangle size={30} />
-
         </div>
 
-
         <h2 id="attachment-delete-title">
-
           添付画像を削除しますか？
-
         </h2>
 
-
         <p className="memo-delete-target">
-
           {attachment.file_name}
-
         </p>
 
-
         <p className="memo-delete-description">
-
           この画像のみ削除されます。
           メモ本文や他の画像は削除されません。
           削除した画像は元に戻せません。
-
         </p>
 
 
@@ -139,11 +118,8 @@ function AttachmentDeleteDialog({
             className="memo-create-error"
             role="alert"
           >
-
             <AlertCircle size={18} />
-
             <span>{error}</span>
-
           </div>
 
         )}
@@ -158,17 +134,13 @@ function AttachmentDeleteDialog({
             onClick={handleCancel}
             autoFocus
           >
-
             キャンセル
-
           </button>
-
 
           <button
             type="button"
             className="memo-delete-confirm"
             disabled={deleting}
-
             onClick={() => {
               void onConfirm();
             }}
@@ -177,24 +149,18 @@ function AttachmentDeleteDialog({
             {deleting ? (
 
               <>
-
                 <LoaderCircle
                   size={17}
                   className="auth-spinner"
                 />
-
                 削除中...
-
               </>
 
             ) : (
 
               <>
-
                 <Trash2 size={17} />
-
                 削除する
-
               </>
 
             )}
@@ -206,9 +172,7 @@ function AttachmentDeleteDialog({
       </div>
 
     </dialog>
-
   );
-
 }
 
 
@@ -221,9 +185,9 @@ interface AttachmentListProps {
   token: string;
 
   disabled?: boolean;
+  readOnly?: boolean;
 
   onUnauthorized: () => void;
-
   onBusyChange: (busy: boolean) => void;
 }
 
@@ -232,26 +196,22 @@ export default function AttachmentList({
   memoId,
   token,
   disabled = false,
+  readOnly = false,
   onUnauthorized,
   onBusyChange,
 }: AttachmentListProps) {
 
   const {
     attachments,
-
     loading,
     uploading,
     deletingId,
     busy,
-
     error,
-
     uploadProgress,
     remainingSlots,
-
     uploadFiles,
     removeAttachment,
-
     reload,
     clearError,
 
@@ -265,38 +225,28 @@ export default function AttachmentList({
   const [deleteTarget, setDeleteTarget] =
     useState<AttachmentData | null>(null);
 
-
-  // 一覧取得に失敗した場合と
-  // 更新操作に失敗した場合を区別する
   const [listFailed, setListFailed] =
     useState(false);
 
 
+  // 一覧取得エラーと更新エラーを区別
   useEffect(() => {
 
     if (loading) {
-
       setListFailed(false);
-
       return;
-
     }
 
     if (
       error === "添付画像の取得に失敗しました。"
     ) {
-
       setListFailed(true);
-
     }
 
-  }, [
-    loading,
-    error,
-  ]);
+  }, [loading, error]);
 
 
-  // 親コンポーネントに更新中の状態を通知
+  // 親コンポーネントへの通知
   useEffect(() => {
 
     onBusyChange(
@@ -314,16 +264,46 @@ export default function AttachmentList({
   ]);
 
 
+  // =========================
+  // 画像アップロード
+  // =========================
+
+  async function handleUpload(files: File[]) {
+
+    if (
+      readOnly ||
+      disabled ||
+      busy ||
+      deleteTarget !== null
+    ) {
+      return {
+        succeeded: 0,
+        failed: files.length,
+      };
+    }
+
+    return await uploadFiles(files);
+
+  }
+
+
+  // =========================
+  // 画像削除
+  // =========================
+
   function handleOpenDelete(
     attachment: AttachmentData
   ) {
 
-    if (busy || disabled) {
+    if (
+      readOnly ||
+      busy ||
+      disabled
+    ) {
       return;
     }
 
     clearError();
-
     setDeleteTarget(attachment);
 
   }
@@ -336,7 +316,6 @@ export default function AttachmentList({
     }
 
     setDeleteTarget(null);
-
     clearError();
 
   }
@@ -345,6 +324,7 @@ export default function AttachmentList({
   async function handleDelete() {
 
     if (
+      readOnly ||
       !deleteTarget ||
       busy ||
       disabled
@@ -357,26 +337,20 @@ export default function AttachmentList({
     );
 
     if (success) {
-
       setDeleteTarget(null);
-
     }
 
   }
 
 
   return (
-
     <section className="attachment-section">
 
       <div className="attachment-heading">
 
         <div className="attachment-heading-title">
-
           <ImageIcon size={16} />
-
           <h4>添付画像</h4>
-
         </div>
 
 
@@ -384,32 +358,25 @@ export default function AttachmentList({
 
           <span className="attachment-count">
 
-            {attachments.length}
-            {" / "}
-            {MAX_ATTACHMENTS}枚
+            {readOnly
+              ? `${attachments.length}枚`
+              : `${attachments.length} / ${MAX_ATTACHMENTS}枚`}
 
           </span>
-
 
           <button
             type="button"
             className="attachment-reload-button"
-
             aria-label="添付画像一覧を再取得"
-
             title="一覧を再取得"
-
             disabled={
               busy ||
               disabled ||
               deleteTarget !== null
             }
-
             onClick={reload}
           >
-
             <RefreshCw size={14} />
-
           </button>
 
         </div>
@@ -448,11 +415,8 @@ export default function AttachmentList({
             disabled={disabled}
             onClick={reload}
           >
-
             <RefreshCw size={14} />
-
             再試行
-
           </button>
 
         </div>
@@ -469,23 +433,18 @@ export default function AttachmentList({
 
                 <AttachmentImage
                   key={attachment.id}
-
                   attachment={attachment}
-
                   token={token}
-
+                  readOnly={readOnly}
                   disabled={
                     disabled ||
                     busy ||
                     deleteTarget !== null
                   }
-
                   deleting={
                     deletingId === attachment.id
                   }
-
                   onUnauthorized={onUnauthorized}
-
                   onDelete={handleOpenDelete}
                 />
 
@@ -514,57 +473,47 @@ export default function AttachmentList({
               className="attachment-error"
               role="alert"
             >
-
               <AlertCircle size={17} />
-
               <span>{error}</span>
-
             </div>
 
           )}
 
 
-          <AttachmentUpload
+          {/* 所有者のみ画像を追加できる */}
+          {!readOnly && (
 
-            remainingSlots={remainingSlots}
+            <AttachmentUpload
+              remainingSlots={remainingSlots}
+              disabled={
+                disabled ||
+                busy ||
+                deleteTarget !== null
+              }
+              uploading={uploading}
+              uploadProgress={uploadProgress}
+              onUpload={handleUpload}
+            />
 
-            disabled={
-              disabled ||
-              busy ||
-              deleteTarget !== null
-            }
-
-            uploading={uploading}
-
-            uploadProgress={uploadProgress}
-
-            onUpload={uploadFiles}
-          />
+          )}
 
         </>
 
       )}
 
 
-      {deleteTarget && (
+      {!readOnly && deleteTarget && (
 
         <AttachmentDeleteDialog
-
           attachment={deleteTarget}
-
           deleting={deletingId !== null}
-
           error={error}
-
           onConfirm={handleDelete}
-
           onCancel={handleCancelDelete}
         />
 
       )}
 
     </section>
-
   );
-
 }

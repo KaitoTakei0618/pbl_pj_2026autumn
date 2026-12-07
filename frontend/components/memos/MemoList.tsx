@@ -8,30 +8,22 @@ import {
   Plus,
 } from "lucide-react";
 
-import type {
-  MemoData,
-} from "../../types";
+import type { MemoData } from "../../types";
 
 
 interface MemoListProps {
   memos: MemoData[];
-
   loading: boolean;
-
   saving: boolean;
-
   error: string;
 
-  selectedMemoId: number | null;
+  readOnly?: boolean;
 
+  selectedMemoId: number | null;
   placingMarker: boolean;
 
-  onMemoClick: (
-    memo: MemoData
-  ) => void;
-
+  onMemoClick: (memo: MemoData) => void;
   onAddMemo: () => void;
-
   onRetry: () => void;
 }
 
@@ -44,6 +36,7 @@ export default function MemoList({
   loading,
   saving,
   error,
+  readOnly = false,
   selectedMemoId,
   placingMarker,
   onMemoClick,
@@ -56,6 +49,7 @@ export default function MemoList({
   );
 
   const canAddMemo =
+    !readOnly &&
     !loading &&
     !saving &&
     !error &&
@@ -63,39 +57,41 @@ export default function MemoList({
 
 
   return (
-
     <div className="memo-list">
 
       {/* メモ一覧の操作領域 */}
       <div className="memo-list-toolbar">
 
         <span className="memo-list-count">
-          {memos.length} / {MAX_MEMOS}件
+          {readOnly
+            ? `${memos.length}件`
+            : `${memos.length} / ${MAX_MEMOS}件`}
         </span>
 
-        <button
-          type="button"
+        {!readOnly && (
 
-          className={
-            placingMarker
-              ? "memo-add-button memo-add-button-active"
-              : "memo-add-button"
-          }
+          <button
+            type="button"
+            className={
+              placingMarker
+                ? "memo-add-button memo-add-button-active"
+                : "memo-add-button"
+            }
+            disabled={
+              !placingMarker && !canAddMemo
+            }
+            onClick={onAddMemo}
+          >
 
-          disabled={
-            !placingMarker && !canAddMemo
-          }
+            <Plus size={17} />
 
-          onClick={onAddMemo}
-        >
+            {placingMarker
+              ? "配置をキャンセル"
+              : "メモを追加"}
 
-          <Plus size={17} />
+          </button>
 
-          {placingMarker
-            ? "配置をキャンセル"
-            : "メモを追加"}
-
-        </button>
+        )}
 
       </div>
 
@@ -128,11 +124,8 @@ export default function MemoList({
             onClick={onRetry}
             disabled={saving}
           >
-
             <RefreshCw size={15} />
-
             再試行
-
           </button>
 
         </div>
@@ -158,17 +151,13 @@ export default function MemoList({
 
             <button
               key={memo.id}
-
               type="button"
-
               className={
                 selectedMemoId === memo.id
                   ? "memo-list-card memo-list-card-active"
                   : "memo-list-card"
               }
-
               onClick={() => onMemoClick(memo)}
-
               aria-pressed={
                 selectedMemoId === memo.id
               }
@@ -198,6 +187,5 @@ export default function MemoList({
       )}
 
     </div>
-
   );
 }

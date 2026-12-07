@@ -28,11 +28,12 @@ import type {
 
 interface AttachmentImageProps {
   attachment: AttachmentData;
-
   token: string;
 
   disabled: boolean;
   deleting: boolean;
+
+  readOnly?: boolean;
 
   onUnauthorized: () => void;
 
@@ -74,39 +75,29 @@ function AttachmentPreview({
     }
 
     return () => {
-
       if (dialog.open) {
         dialog.close();
       }
-
     };
 
   }, []);
 
 
   return (
-
     <dialog
       ref={dialogRef}
       className="attachment-preview-dialog"
       aria-label={fileName}
-
       onCancel={(event) => {
-
         event.preventDefault();
-
         onClose();
-
       }}
-
       onClick={(event) => {
-
         if (
           event.target === event.currentTarget
         ) {
           onClose();
         }
-
       }}
     >
 
@@ -124,9 +115,7 @@ function AttachmentPreview({
             aria-label="拡大画像を閉じる"
             onClick={onClose}
           >
-
             <X size={23} />
-
           </button>
 
         </div>
@@ -147,9 +136,7 @@ function AttachmentPreview({
       </div>
 
     </dialog>
-
   );
-
 }
 
 
@@ -162,6 +149,7 @@ export default function AttachmentImage({
   token,
   disabled,
   deleting,
+  readOnly = false,
   onUnauthorized,
   onDelete,
 }: AttachmentImageProps) {
@@ -240,11 +228,8 @@ export default function AttachmentImage({
           err instanceof ApiError &&
           err.status === 401
         ) {
-
           unauthorizedRef.current();
-
           return;
-
         }
 
         setError(
@@ -270,11 +255,7 @@ export default function AttachmentImage({
       controller.abort();
 
       if (objectUrl) {
-
-        URL.revokeObjectURL(
-          objectUrl
-        );
-
+        URL.revokeObjectURL(objectUrl);
       }
 
     };
@@ -286,8 +267,22 @@ export default function AttachmentImage({
   ]);
 
 
-  return (
+  function handleDelete() {
 
+    if (
+      readOnly ||
+      disabled ||
+      deleting
+    ) {
+      return;
+    }
+
+    onDelete(attachment);
+
+  }
+
+
+  return (
     <>
 
       <div className="attachment-image-card">
@@ -311,28 +306,20 @@ export default function AttachmentImage({
 
               <ImageOff size={25} />
 
-              <span>
-                読み込み失敗
-              </span>
+              <span>読み込み失敗</span>
 
               <button
                 type="button"
                 className="attachment-image-retry"
                 disabled={disabled}
-
                 onClick={() => {
-
                   setReloadCount(
                     (previous) => previous + 1
                   );
-
                 }}
               >
-
                 <RefreshCw size={13} />
-
                 再試行
-
               </button>
 
             </div>
@@ -344,7 +331,6 @@ export default function AttachmentImage({
               className="attachment-thumbnail-button"
               aria-label={`${attachment.file_name}を拡大表示`}
               disabled={disabled}
-
               onClick={() => {
                 setExpanded(true);
               }}
@@ -355,20 +341,15 @@ export default function AttachmentImage({
                 src={imageUrl}
                 alt={attachment.file_name}
                 draggable={false}
-
                 onError={() => {
-
                   setError(
                     "画像を表示できませんでした。"
                   );
-
                 }}
               />
 
               <span className="attachment-expand-icon">
-
                 <Maximize2 size={15} />
-
               </span>
 
             </button>
@@ -384,43 +365,38 @@ export default function AttachmentImage({
             className="attachment-image-name"
             title={attachment.file_name}
           >
-
             {attachment.file_name}
-
           </span>
 
 
-          <button
-            type="button"
-            className="attachment-image-delete"
+          {/* 所有者のみ削除可能 */}
+          {!readOnly && (
 
-            aria-label={`${attachment.file_name}を削除`}
+            <button
+              type="button"
+              className="attachment-image-delete"
+              aria-label={`${attachment.file_name}を削除`}
+              title="画像を削除"
+              disabled={disabled || deleting}
+              onClick={handleDelete}
+            >
 
-            title="画像を削除"
+              {deleting ? (
 
-            disabled={
-              disabled || deleting
-            }
+                <LoaderCircle
+                  size={15}
+                  className="auth-spinner"
+                />
 
-            onClick={() => {
-              onDelete(attachment);
-            }}
-          >
+              ) : (
 
-            {deleting ? (
+                <Trash2 size={15} />
 
-              <LoaderCircle
-                size={15}
-                className="auth-spinner"
-              />
+              )}
 
-            ) : (
+            </button>
 
-              <Trash2 size={15} />
-
-            )}
-
-          </button>
+          )}
 
         </div>
 
@@ -432,7 +408,6 @@ export default function AttachmentImage({
         <AttachmentPreview
           imageUrl={imageUrl}
           fileName={attachment.file_name}
-
           onClose={() => {
             setExpanded(false);
           }}
@@ -441,7 +416,5 @@ export default function AttachmentImage({
       )}
 
     </>
-
   );
-
 }

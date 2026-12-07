@@ -18,6 +18,8 @@ from routers import (
     records,
     memos,
     attachments,
+    users,
+    shares,
 )
 
 
@@ -48,6 +50,8 @@ app.include_router(auth.router)
 app.include_router(records.router)
 app.include_router(memos.router)
 app.include_router(attachments.router)
+app.include_router(users.router)
+app.include_router(shares.router)
 
 
 @app.get("/")
