@@ -32,6 +32,11 @@ class UserRead(BaseModel):
     created_at: datetime
 
 
+class UserPublicRead(BaseModel):
+    public_id: str
+    display_name: str
+
+
 # =========================
 # Authentication schemas
 # =========================
@@ -53,6 +58,10 @@ class RecordRead(BaseModel):
     page_count: int
     created_at: datetime
     updated_at: datetime
+
+
+class RecordDetailRead(RecordRead):
+    is_owner: bool
 
 
 class RecordUpdate(BaseModel):
@@ -134,3 +143,39 @@ class AttachmentRead(BaseModel):
     mime_type: str
 
     created_at: datetime
+
+
+# =========================
+# Record Share schemas
+# =========================
+
+class RecordShareCreate(BaseModel):
+
+    public_id: str = Field(
+        min_length=32,
+        max_length=32,
+        pattern=r"^[0-9a-fA-F]{32}$",
+    )
+
+
+class RecordShareRead(BaseModel):
+    id: int
+    record_id: int
+
+    user: UserPublicRead
+
+    permission: str
+    created_at: datetime
+
+
+class ReceivedRecordRead(RecordRead):
+
+    owner: UserPublicRead
+
+    permission: str
+    shared_at: datetime
+
+
+class SentRecordRead(RecordRead):
+
+    shares: list[RecordShareRead]

@@ -17,6 +17,7 @@ import {
   AlertCircle,
   LoaderCircle,
   RefreshCw,
+  Eye,
 } from "lucide-react";
 
 import ImageViewer from "../../../../components/viewer/ImageViewer";
@@ -31,7 +32,7 @@ import { getRecord } from "../../../../lib/records";
 import { ApiError } from "../../../../lib/api";
 
 import type {
-  RecordData,
+  RecordDetailData,
   MemoData,
   MemoCreate,
   MemoUpdate,
@@ -67,7 +68,7 @@ function formatDate(value: string) {
 // =========================
 
 interface RecordDetailContentProps {
-  record: RecordData;
+  record: RecordDetailData;
   token: string;
   onUnauthorized: () => void;
 }
@@ -78,6 +79,11 @@ function RecordDetailContent({
   token,
   onUnauthorized,
 }: RecordDetailContentProps) {
+
+  // 所有者以外は閲覧専用
+  const readOnly =
+    record.is_owner !== true;
+
 
   const [currentPage, setCurrentPage] =
     useState(1);
@@ -125,7 +131,9 @@ function RecordDetailContent({
   });
 
 
+  // =========================
   // PDFビューアの動的読み込み
+  // =========================
 
   useEffect(() => {
 
@@ -201,16 +209,15 @@ function RecordDetailContent({
     ) ?? null;
 
 
+  // =========================
   // PDFページ切り替え
+  // =========================
 
   function handlePageChange(page: number) {
 
     setCurrentPage(page);
-
     setSelectedMemoId(null);
-
     setPlacingMarker(false);
-
     setPendingPosition(null);
 
     if (!memosSaving) {
@@ -220,20 +227,23 @@ function RecordDetailContent({
   }
 
 
+  // =========================
   // マーカー表示切り替え
+  // =========================
 
   function handleToggleMarkers() {
 
     setShowMarkers((previous) => !previous);
 
     setPlacingMarker(false);
-
     setPendingPosition(null);
 
   }
 
 
+  // =========================
   // メモ選択
+  // =========================
 
   function handleMemoClick(memo: MemoData) {
 
@@ -244,9 +254,7 @@ function RecordDetailContent({
     clearError();
 
     setSelectedMemoId(memo.id);
-
     setPlacingMarker(false);
-
     setPendingPosition(null);
 
   }
@@ -259,14 +267,20 @@ function RecordDetailContent({
   }
 
 
+  // =========================
   // マーカー配置
+  // =========================
 
   function handleAddMemo() {
+
+    if (readOnly) {
+      return;
+    }
+
 
     if (placingMarker) {
 
       setPlacingMarker(false);
-
       setPendingPosition(null);
 
       return;
@@ -288,11 +302,8 @@ function RecordDetailContent({
     clearError();
 
     setSelectedMemoId(null);
-
     setPendingPosition(null);
-
     setShowMarkers(true);
-
     setPlacingMarker(true);
 
   }
@@ -302,7 +313,10 @@ function RecordDetailContent({
     position: MarkerPosition
   ) {
 
-    if (!placingMarker) {
+    if (
+      readOnly ||
+      !placingMarker
+    ) {
       return;
     }
 
@@ -315,7 +329,6 @@ function RecordDetailContent({
     ) {
 
       setPlacingMarker(false);
-
       setPendingPosition(null);
 
       return;
@@ -326,7 +339,6 @@ function RecordDetailContent({
     clearError();
 
     setPendingPosition(position);
-
     setPlacingMarker(false);
 
   }
@@ -335,19 +347,21 @@ function RecordDetailContent({
   function handleCancelPlacement() {
 
     setPlacingMarker(false);
-
     setPendingPosition(null);
 
   }
 
 
+  // =========================
   // メモ新規登録
+  // =========================
 
   async function handleCreateMemo(
     data: MemoCreate
   ): Promise<void> {
 
     if (
+      readOnly ||
       !pendingPosition ||
       memosLoading ||
       memosSaving
@@ -358,18 +372,14 @@ function RecordDetailContent({
 
     const memo = await addMemo(data);
 
-
     if (!memo) {
       return;
     }
 
 
     setPendingPosition(null);
-
     setPlacingMarker(false);
-
     setShowMarkers(true);
-
     setSelectedMemoId(memo.id);
 
   }
@@ -382,7 +392,6 @@ function RecordDetailContent({
     }
 
     setPendingPosition(null);
-
     setPlacingMarker(false);
 
     clearError();
@@ -390,14 +399,19 @@ function RecordDetailContent({
   }
 
 
+  // =========================
   // メモ更新
+  // =========================
 
   async function handleUpdateMemo(
     memoId: number,
     data: MemoUpdate,
   ): Promise<MemoData | null> {
 
-    if (memosSaving) {
+    if (
+      readOnly ||
+      memosSaving
+    ) {
       return null;
     }
 
@@ -409,13 +423,18 @@ function RecordDetailContent({
   }
 
 
+  // =========================
   // メモ削除
+  // =========================
 
   async function handleDeleteMemo(
     memoId: number
   ): Promise<boolean> {
 
-    if (memosSaving) {
+    if (
+      readOnly ||
+      memosSaving
+    ) {
       return false;
     }
 
@@ -435,11 +454,14 @@ function RecordDetailContent({
 
     }
 
-
     return success;
 
   }
 
+
+  // =========================
+  // ビューアに渡すマーカー情報
+  // =========================
 
   const markerProps: ViewerMarkerProps = {
 
@@ -447,11 +469,13 @@ function RecordDetailContent({
 
     showMarkers,
 
-    placingMarker,
+    placingMarker:
+      !readOnly && placingMarker,
 
     selectedMemoId,
 
-    pendingPosition,
+    pendingPosition:
+      readOnly ? null : pendingPosition,
 
     onMarkerClick: handleMemoClick,
 
@@ -463,7 +487,6 @@ function RecordDetailContent({
 
 
   return (
-
     <>
 
       <div className="record-detail-heading">
@@ -504,8 +527,19 @@ function RecordDetailContent({
           {record.file_type === "pdf" && (
 
             <span>
-
               {record.page_count}ページ
+            </span>
+
+          )}
+
+
+          {readOnly && (
+
+            <span className="record-detail-readonly-badge">
+
+              <Eye size={15} />
+
+              閲覧専用
 
             </span>
 
@@ -516,7 +550,36 @@ function RecordDetailContent({
       </div>
 
 
-      {placingMarker && (
+      {/* 閲覧専用の説明 */}
+      {readOnly && (
+
+        <div
+          className="record-readonly-notice"
+          role="status"
+        >
+
+          <Eye size={21} />
+
+          <div>
+
+            <strong>
+              共有された記録
+            </strong>
+
+            <p>
+              この記録は閲覧専用です。
+              写真やPDF、メモ、添付画像を閲覧できます。
+            </p>
+
+          </div>
+
+        </div>
+
+      )}
+
+
+      {/* マーカー配置モード */}
+      {!readOnly && placingMarker && (
 
         <div
           className="marker-placement-notice"
@@ -539,12 +602,9 @@ function RecordDetailContent({
           <button
             type="button"
             className="auth-secondary-button"
-
             onClick={handleCancelPlacement}
           >
-
             キャンセル
-
           </button>
 
         </div>
@@ -552,20 +612,16 @@ function RecordDetailContent({
       )}
 
 
+      {/* 写真・PDFビューア */}
       <section className="record-viewer-card">
 
         {record.file_type === "image" ? (
 
           <ImageViewer
-
             key={record.id}
-
             record={record}
-
             token={token}
-
             onUnauthorized={onUnauthorized}
-
             {...markerProps}
           />
 
@@ -579,24 +635,17 @@ function RecordDetailContent({
               {pdfViewerError}
             </p>
 
-
             <button
               type="button"
               className="auth-secondary-button"
-
               onClick={() => {
-
                 setPdfViewerRetry(
                   (previous) => previous + 1
                 );
-
               }}
             >
-
               <RefreshCw size={16} />
-
               再試行
-
             </button>
 
           </div>
@@ -604,17 +653,11 @@ function RecordDetailContent({
         ) : PdfViewer ? (
 
           <PdfViewer
-
             key={record.id}
-
             record={record}
-
             token={token}
-
             onUnauthorized={onUnauthorized}
-
             onPageChange={handlePageChange}
-
             {...markerProps}
           />
 
@@ -638,6 +681,7 @@ function RecordDetailContent({
       </section>
 
 
+      {/* メモ一覧 */}
       <section className="record-memo-section">
 
         <div className="record-memo-heading">
@@ -656,82 +700,62 @@ function RecordDetailContent({
 
 
         <MemoList
-
           memos={currentMemos}
-
           loading={memosLoading}
-
           saving={memosSaving}
-
           error={
             pendingPosition || selectedMemo
               ? ""
               : memosError
           }
-
+          readOnly={readOnly}
           selectedMemoId={selectedMemoId}
-
-          placingMarker={placingMarker}
-
+          placingMarker={
+            !readOnly && placingMarker
+          }
           onMemoClick={handleMemoClick}
-
           onAddMemo={handleAddMemo}
-
           onRetry={reloadMemos}
         />
 
       </section>
 
 
+      {/* メモウィンドウ */}
       {selectedMemo && (
 
         <MemoWindow
-
-          key={selectedMemo.id}
-
+          key={`${selectedMemo.id}-${readOnly}`}
           memo={selectedMemo}
-
           token={token}
-
           saving={memosSaving}
-
           error={memosError}
-
+          readOnly={readOnly}
           onUnauthorized={onUnauthorized}
-
           onUpdate={handleUpdateMemo}
-
           onDelete={handleDeleteMemo}
-
           onClearError={clearError}
-
           onClose={handleCloseMemo}
         />
 
       )}
 
 
-      {pendingPosition && (
+      {/* 所有者のみメモ登録可能 */}
+      {!readOnly && pendingPosition && (
 
         <MemoCreateDialog
-
           pageNumber={currentPage}
-
           position={pendingPosition}
-
           saving={memosSaving}
-
           error={memosError}
-
           onSubmit={handleCreateMemo}
-
           onCancel={handleCancelCreate}
         />
 
       )}
 
     </>
-
   );
 
 }
@@ -751,7 +775,7 @@ export default function RecordDetailPage() {
 
 
   const [record, setRecord] =
-    useState<RecordData | null>(null);
+    useState<RecordDetailData | null>(null);
 
   const [loading, setLoading] =
     useState(true);
@@ -787,6 +811,10 @@ export default function RecordDetailPage() {
   }, []);
 
 
+  // =========================
+  // 記録詳細の取得
+  // =========================
+
   useEffect(() => {
 
     if (!token) {
@@ -800,9 +828,7 @@ export default function RecordDetailPage() {
     ) {
 
       setRecord(null);
-
       setError("無効な記録IDです。");
-
       setLoading(false);
 
       return;
@@ -818,9 +844,7 @@ export default function RecordDetailPage() {
     async function loadRecord() {
 
       setLoading(true);
-
       setError("");
-
       setRecord(null);
 
 
@@ -835,7 +859,6 @@ export default function RecordDetailPage() {
         if (cancelled) {
           return;
         }
-
 
         setRecord(data);
 
@@ -879,9 +902,7 @@ export default function RecordDetailPage() {
       } finally {
 
         if (!cancelled) {
-
           setLoading(false);
-
         }
 
       }
@@ -893,9 +914,7 @@ export default function RecordDetailPage() {
 
 
     return () => {
-
       cancelled = true;
-
     };
 
   }, [
@@ -914,18 +933,28 @@ export default function RecordDetailPage() {
   }
 
 
-  return (
+  const isSharedRecord =
+    record !== null &&
+    record.is_owner !== true;
 
+
+  return (
     <div className="record-detail-page">
 
       <Link
-        href="/records"
+        href={
+          isSharedRecord
+            ? "/shared"
+            : "/records"
+        }
         className="record-detail-back"
       >
 
         <ArrowLeft size={18} />
 
-        記録一覧に戻る
+        {isSharedRecord
+          ? "共有ページに戻る"
+          : "記録一覧に戻る"}
 
       </Link>
 
@@ -961,19 +990,21 @@ export default function RecordDetailPage() {
               {error}
             </p>
 
-
             <button
               type="button"
               className="auth-secondary-button"
-
               onClick={handleRetry}
             >
-
               <RefreshCw size={16} />
-
               再試行
-
             </button>
+
+            <Link
+              href="/shared"
+              className="auth-secondary-button"
+            >
+              共有ページへ
+            </Link>
 
           </div>
 
@@ -982,20 +1013,15 @@ export default function RecordDetailPage() {
       ) : record && token && (
 
         <RecordDetailContent
-
-          key={record.id}
-
+          key={`${record.id}-${record.is_owner}`}
           record={record}
-
           token={token}
-
           onUnauthorized={logout}
         />
 
       )}
 
     </div>
-
   );
 
 }

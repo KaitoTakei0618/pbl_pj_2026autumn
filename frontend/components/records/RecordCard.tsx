@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -14,21 +13,41 @@ import {
   FileText,
   Ellipsis,
   Pencil,
+  Share2,
   Trash2,
+  Users,
+  UserRound,
+  Eye,
 } from "lucide-react";
 
 import RecordThumbnail from "./RecordThumbnail";
 
 import type {
   RecordData,
+  RecordShareData,
+  UserPublicData,
 } from "../../types";
+
+
+export type RecordCardShareInfo =
+  | {
+      type: "sent";
+      shares: RecordShareData[];
+    }
+  | {
+      type: "received";
+      owner: UserPublicData;
+    };
 
 
 interface RecordCardProps {
   record: RecordData;
   token: string;
 
+  shareInfo?: RecordCardShareInfo;
+
   onEdit?: (record: RecordData) => void;
+  onShare?: (record: RecordData) => void;
   onDelete?: (record: RecordData) => void;
 }
 
@@ -58,7 +77,9 @@ function formatDate(value: string): string {
 export default function RecordCard({
   record,
   token,
+  shareInfo,
   onEdit,
+  onShare,
   onDelete,
 }: RecordCardProps) {
 
@@ -73,6 +94,9 @@ export default function RecordCard({
 
   const isPdf =
     record.file_type === "pdf";
+
+  const isReceived =
+    shareInfo?.type === "received";
 
 
   // メニューの外側をクリックした場合
@@ -127,13 +151,26 @@ export default function RecordCard({
 
 
   function handleEdit() {
+    if (isReceived) return;
+
     setMenuOpen(false);
     menuButtonRef.current?.focus();
     onEdit?.(record);
   }
 
 
+  function handleShare() {
+    if (isReceived) return;
+
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+    onShare?.(record);
+  }
+
+
   function handleDelete() {
+    if (isReceived) return;
+
     setMenuOpen(false);
     menuButtonRef.current?.focus();
     onDelete?.(record);
@@ -163,7 +200,6 @@ export default function RecordCard({
 
         <div className="record-card-heading">
 
-          {/* タイトルから詳細画面へ遷移 */}
           <h2
             className="record-card-title"
             title={record.title}
@@ -176,7 +212,9 @@ export default function RecordCard({
             </Link>
           </h2>
 
-          {(onEdit || onDelete) && (
+          {!isReceived &&
+            (onEdit || onShare || onDelete) && (
+
             <div
               className="record-menu-wrapper"
               ref={menuRef}
@@ -206,6 +244,19 @@ export default function RecordCard({
                     >
                       <Pencil size={16} />
                       タイトルを変更
+                    </button>
+                  )}
+
+                  {onShare && (
+                    <button
+                      type="button"
+                      className="record-menu-item"
+                      onClick={handleShare}
+                    >
+                      <Share2 size={16} />
+                      {shareInfo?.type === "sent"
+                        ? "共有を管理"
+                        : "共有する"}
                     </button>
                   )}
 
@@ -265,6 +316,91 @@ export default function RecordCard({
           )}
 
         </div>
+
+
+        {/* 自分が共有している記録 */}
+
+        {shareInfo?.type === "sent" && (
+
+          <div className="record-card-share-info">
+
+            <div className="record-card-share-heading">
+
+              <Users size={16} />
+
+              <span>共有相手</span>
+
+              <span className="record-card-share-count">
+                {shareInfo.shares.length}人
+              </span>
+
+            </div>
+
+            <div className="record-card-share-names">
+
+              {shareInfo.shares
+                .slice(0, 3)
+                .map((share) => (
+
+                  <span
+                    key={share.id}
+                    className="record-card-share-name"
+                    title={share.user.display_name}
+                  >
+                    <UserRound size={13} />
+                    {share.user.display_name}
+                  </span>
+
+                ))}
+
+              {shareInfo.shares.length > 3 && (
+
+                <span className="record-card-share-more">
+                  他{shareInfo.shares.length - 3}人
+                </span>
+
+              )}
+
+            </div>
+
+          </div>
+
+        )}
+
+
+        {/* 他者から共有された記録 */}
+
+        {shareInfo?.type === "received" && (
+
+          <div className="record-card-share-info">
+
+            <div className="record-card-share-heading">
+
+              <UserRound size={16} />
+
+              <span>共有元</span>
+
+            </div>
+
+            <div className="record-card-share-owner">
+
+              <strong title={shareInfo.owner.display_name}>
+                {shareInfo.owner.display_name}
+              </strong>
+
+              <span className="record-card-view-only">
+
+                <Eye size={13} />
+
+                閲覧のみ
+
+              </span>
+
+            </div>
+
+          </div>
+
+        )}
 
       </div>
 

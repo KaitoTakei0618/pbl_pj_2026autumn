@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -26,6 +25,7 @@ import RecordGrid from "../../../components/records/RecordGrid";
 import RecordToolbar from "../../../components/records/RecordToolbar";
 import RecordEditDialog from "../../../components/records/RecordEditDialog";
 import RecordDeleteDialog from "../../../components/records/RecordDeleteDialog";
+import RecordShareDialog from "../../../components/records/RecordShareDialog";
 
 import type {
   RecordFilter,
@@ -69,6 +69,10 @@ type ActiveDialog =
       record: RecordData;
     }
   | {
+      type: "share";
+      record: RecordData;
+    }
+  | {
       type: "delete";
       record: RecordData;
     }
@@ -76,7 +80,11 @@ type ActiveDialog =
 
 
 export default function RecordsPage() {
-  const { token, logout } = useAuth();
+  const {
+    user,
+    token,
+    logout,
+  } = useAuth();
 
   const [records, setRecords] =
     useState<RecordData[]>([]);
@@ -223,6 +231,19 @@ export default function RecordsPage() {
 
     setActiveDialog({
       type: "edit",
+      record,
+    });
+  }
+
+
+  // 共有ダイアログを開く
+  function handleShare(record: RecordData) {
+    if (!user || !token) return;
+
+    setNotice("");
+
+    setActiveDialog({
+      type: "share",
       record,
     });
   }
@@ -470,6 +491,7 @@ export default function RecordsPage() {
               records={filteredRecords}
               token={token}
               onEdit={handleEdit}
+              onShare={user ? handleShare : undefined}
               onDelete={handleDelete}
             />
           )}
@@ -485,6 +507,18 @@ export default function RecordsPage() {
           token={token}
           onClose={() => setActiveDialog(null)}
           onSuccess={handleEditSuccess}
+          onUnauthorized={handleUnauthorized}
+        />
+      )}
+
+
+      {token && user && activeDialog?.type === "share" && (
+        <RecordShareDialog
+          key={activeDialog.record.id}
+          record={activeDialog.record}
+          token={token}
+          currentPublicId={user.public_id}
+          onClose={() => setActiveDialog(null)}
           onUnauthorized={handleUnauthorized}
         />
       )}

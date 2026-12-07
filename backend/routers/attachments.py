@@ -23,14 +23,17 @@ from dependencies import get_current_user
 
 from models import (
     User,
-    Record,
-    Memo,
     Attachment,
 )
 
 from schemas import AttachmentRead
 
-from routers.memos import get_owned_memo
+from permissions import (
+    get_owned_memo,
+    get_readable_memo,
+    get_owned_attachment,
+    get_readable_attachment,
+)
 
 from attachment_storage import (
     save_attachment,
@@ -53,37 +56,6 @@ MAX_ATTACHMENTS_PER_MEMO = 5
 # =========================
 # 共通処理
 # =========================
-
-def get_owned_attachment(
-    attachment_id: int,
-    current_user: User,
-    session: Session,
-) -> Attachment:
-
-    attachment = session.exec(
-        select(Attachment)
-        .join(
-            Memo,
-            Attachment.memo_id == Memo.id,
-        )
-        .join(
-            Record,
-            Memo.record_id == Record.id,
-        )
-        .where(
-            Attachment.id == attachment_id,
-            Record.user_id == current_user.id,
-        )
-    ).first()
-
-    if attachment is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Attachment not found",
-        )
-
-    return attachment
-
 
 def cleanup_attachment_file(
     filename: str,
@@ -123,8 +95,8 @@ def get_attachments(
     ),
 ):
 
-    # メモの所有権を確認
-    get_owned_memo(
+    # メモの閲覧権限を確認
+    get_readable_memo(
         memo_id,
         current_user,
         session,
@@ -169,24 +141,12 @@ def create_attachment(
 
     # メモの所有権を確認し、
     # 同じメモへの同時アップロードを制御
-    memo = session.exec(
-        select(Memo)
-        .join(
-            Record,
-            Memo.record_id == Record.id,
-        )
-        .where(
-            Memo.id == memo_id,
-            Record.user_id == current_user.id,
-        )
-        .with_for_update(of=Memo)
-    ).first()
-
-    if memo is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Memo not found",
-        )
+    get_owned_memo(
+        memo_id,
+        current_user,
+        session,
+        for_update=True,
+    )
 
     # 現在の添付画像を取得
     existing_attachments = session.exec(
@@ -276,8 +236,8 @@ def get_attachment_file(
     ),
 ):
 
-    # 添付画像の所有権を確認
-    attachment = get_owned_attachment(
+    # 添付画像の閲覧権限を確認
+    attachment = get_readable_attachment(
         attachment_id,
         current_user,
         session,
@@ -327,7 +287,7 @@ def delete_attachment(
     ),
 ):
 
-    # 添付画像の所有権を確認
+    # 所有者のみ削除可能
     attachment = get_owned_attachment(
         attachment_id,
         current_user,

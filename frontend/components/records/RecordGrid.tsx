@@ -1,7 +1,10 @@
-
 "use client";
 
 import RecordCard from "./RecordCard";
+
+import type {
+  RecordCardShareInfo,
+} from "./RecordCard";
 
 import type {
   RecordData,
@@ -12,7 +15,12 @@ interface RecordGridProps {
   records: RecordData[];
   token: string;
 
+  getShareInfo?: (
+    record: RecordData
+  ) => RecordCardShareInfo | undefined;
+
   onEdit?: (record: RecordData) => void;
+  onShare?: (record: RecordData) => void;
   onDelete?: (record: RecordData) => void;
 }
 
@@ -20,7 +28,9 @@ interface RecordGridProps {
 export default function RecordGrid({
   records,
   token,
+  getShareInfo,
   onEdit,
+  onShare,
   onDelete,
 }: RecordGridProps) {
 
@@ -32,7 +42,9 @@ export default function RecordGrid({
           key={record.id}
           record={record}
           token={token}
+          shareInfo={getShareInfo?.(record)}
           onEdit={onEdit}
+          onShare={onShare}
           onDelete={onDelete}
         />
       ))}

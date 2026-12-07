@@ -35,6 +35,12 @@ from deletion import (
     cleanup_attachment_files,
 )
 
+from permissions import (
+    get_owned_record,
+    get_owned_memo,
+    get_readable_record,
+)
+
 
 router = APIRouter(tags=["memos"])
 
@@ -42,75 +48,6 @@ router = APIRouter(tags=["memos"])
 # =========================
 # 共通処理
 # =========================
-
-def get_owned_record(
-    record_id: int,
-    current_user: User,
-    session: Session,
-    *,
-    for_update: bool = False,
-) -> Record:
-
-    statement = select(Record).where(
-        Record.id == record_id,
-        Record.user_id == current_user.id,
-    )
-
-    if for_update:
-
-        statement = statement.with_for_update()
-
-    record = session.exec(
-        statement
-    ).first()
-
-    if record is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Record not found",
-        )
-
-    return record
-
-
-def get_owned_memo(
-    memo_id: int,
-    current_user: User,
-    session: Session,
-    *,
-    for_update: bool = False,
-) -> Memo:
-
-    statement = (
-        select(Memo)
-        .join(
-            Record,
-            Memo.record_id == Record.id,
-        )
-        .where(
-            Memo.id == memo_id,
-            Record.user_id == current_user.id,
-        )
-    )
-
-    if for_update:
-
-        statement = statement.with_for_update(
-            of=Memo
-        )
-
-    memo = session.exec(
-        statement
-    ).first()
-
-    if memo is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Memo not found",
-        )
-
-    return memo
-
 
 def validate_page_number(
     record: Record,
@@ -149,7 +86,8 @@ def get_memos(
     ),
 ):
 
-    record = get_owned_record(
+    # 所有者または共有相手であることを確認
+    record = get_readable_record(
         record_id,
         current_user,
         session,
@@ -200,7 +138,7 @@ def create_memo(
     ),
 ):
 
-    # 親となる記録をロック
+    # 所有権を確認し、親となる記録をロック
     record = get_owned_record(
         record_id,
         current_user,
@@ -309,6 +247,7 @@ def update_memo(
     ),
 ):
 
+    # 所有者のみ更新可能
     memo = get_owned_memo(
         memo_id,
         current_user,

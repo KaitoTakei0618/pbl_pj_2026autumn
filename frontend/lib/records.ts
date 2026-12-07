@@ -1,4 +1,3 @@
-
 import {
   apiRequest,
   apiBlobRequest,
@@ -6,15 +5,20 @@ import {
 
 import type {
   RecordData,
+  RecordDetailData,
 } from "../types";
 
 
-// 記録のアップロード
+// =========================
+// 記録アップロード
+// =========================
+
 export async function uploadRecord(
   title: string,
   file: File,
   token: string
 ): Promise<RecordData> {
+
   const formData = new FormData();
 
   formData.append("title", title);
@@ -24,17 +28,21 @@ export async function uploadRecord(
     "/records",
     {
       method: "POST",
-      token,
       body: formData,
+      token,
     }
   );
 }
 
 
-// 記録一覧の取得
+// =========================
+// 自分の記録一覧取得
+// =========================
+
 export async function getRecords(
   token: string
 ): Promise<RecordData[]> {
+
   return apiRequest<RecordData[]>(
     "/records",
     {
@@ -46,12 +54,16 @@ export async function getRecords(
 }
 
 
-// 個別の記録情報を取得
+// =========================
+// 記録詳細取得
+// =========================
+
 export async function getRecord(
   recordId: number,
   token: string
-): Promise<RecordData> {
-  return apiRequest<RecordData>(
+): Promise<RecordDetailData> {
+
+  return apiRequest<RecordDetailData>(
     `/records/${recordId}`,
     {
       method: "GET",
@@ -62,12 +74,16 @@ export async function getRecord(
 }
 
 
-// ファイル本体の取得
+// =========================
+// 写真・PDF本体取得
+// =========================
+
 export async function getRecordFile(
   recordId: number,
   token: string,
   signal?: AbortSignal
 ): Promise<Blob> {
+
   return apiBlobRequest(
     `/records/${recordId}/file`,
     {
@@ -80,33 +96,44 @@ export async function getRecordFile(
 }
 
 
-// 記録タイトルの変更
+// =========================
+// 記録情報更新
+// =========================
+
 export async function updateRecord(
   recordId: number,
   title: string,
   token: string
 ): Promise<RecordData> {
+
   return apiRequest<RecordData>(
     `/records/${recordId}`,
     {
       method: "PATCH",
-      token,
+
       headers: {
         "Content-Type": "application/json",
       },
+
       body: JSON.stringify({
         title,
       }),
+
+      token,
     }
   );
 }
 
 
-// 記録の削除
+// =========================
+// 記録削除
+// =========================
+
 export async function deleteRecord(
   recordId: number,
   token: string
 ): Promise<void> {
+
   return apiRequest<void>(
     `/records/${recordId}`,
     {
