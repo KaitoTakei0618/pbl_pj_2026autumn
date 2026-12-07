@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -25,6 +24,9 @@ class User(SQLModel, table=True):
     display_name: str
     email: str = Field(unique=True, index=True)
     hashed_password: str
+
+    avatar_path: str | None = Field(default=None)
+
     created_at: datetime = Field(default_factory=utc_now)
 
 

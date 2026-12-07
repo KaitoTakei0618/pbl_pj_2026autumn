@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -11,7 +10,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
-  CircleUserRound,
   ChevronDown,
   Copy,
   Check,
@@ -21,7 +19,11 @@ import {
 
 import { useAuth } from "../../contexts/AuthContext";
 
+import UserAvatar from "../account/UserAvatar";
+
+
 export default function Header() {
+
   const router = useRouter();
 
   const { user, logout } = useAuth();
@@ -41,11 +43,14 @@ export default function Header() {
   const buttonRef =
     useRef<HTMLButtonElement>(null);
 
+
   // メニュー外のクリックで閉じる
   useEffect(() => {
+
     function handleOutsideClick(
       event: MouseEvent
     ) {
+
       if (
         menuRef.current &&
         !menuRef.current.contains(
@@ -59,6 +64,7 @@ export default function Header() {
     function handleKeyDown(
       event: KeyboardEvent
     ) {
+
       if (event.key === "Escape") {
         setMenuOpen(false);
         buttonRef.current?.focus();
@@ -78,6 +84,7 @@ export default function Header() {
     );
 
     return () => {
+
       document.removeEventListener(
         "mousedown",
         handleOutsideClick
@@ -88,10 +95,13 @@ export default function Header() {
         handleKeyDown
       );
     };
+
   }, [menuOpen]);
+
 
   // コピー完了表示を元に戻す
   useEffect(() => {
+
     if (!copied) return;
 
     const timer = window.setTimeout(() => {
@@ -101,14 +111,18 @@ export default function Header() {
     return () => {
       window.clearTimeout(timer);
     };
+
   }, [copied]);
 
+
   async function handleCopyId() {
+
     if (!user) return;
 
     setCopyError(false);
 
     try {
+
       await navigator.clipboard.writeText(
         user.public_id
       );
@@ -116,12 +130,15 @@ export default function Header() {
       setCopied(true);
 
     } catch {
+
       setCopied(false);
       setCopyError(true);
     }
   }
 
+
   function handleLogout() {
+
     setMenuOpen(false);
 
     logout();
@@ -129,7 +146,9 @@ export default function Header() {
     router.replace("/login");
   }
 
+
   if (!user) return null;
+
 
   return (
     <header className="app-header">
@@ -151,10 +170,7 @@ export default function Header() {
           aria-controls="account-menu"
         >
 
-          <CircleUserRound
-            size={30}
-            strokeWidth={1.5}
-          />
+          <UserAvatar size={30} />
 
           <span>{user.display_name}</span>
 
@@ -170,6 +186,7 @@ export default function Header() {
         </button>
 
         {menuOpen && (
+
           <div
             id="account-menu"
             className="account-dropdown"
@@ -177,10 +194,7 @@ export default function Header() {
 
             <div className="account-profile">
 
-              <CircleUserRound
-                size={42}
-                strokeWidth={1.3}
-              />
+              <UserAvatar size={42} />
 
               <div className="account-profile-text">
 
@@ -217,11 +231,13 @@ export default function Header() {
                   aria-label="ユーザーIDをコピー"
                   title="ユーザーIDをコピー"
                 >
+
                   {copied ? (
                     <Check size={17} />
                   ) : (
                     <Copy size={17} />
                   )}
+
                 </button>
 
               </div>
@@ -230,11 +246,13 @@ export default function Header() {
                 className="account-copy-status"
                 role="status"
               >
+
                 {copied
                   ? "コピーしました"
                   : copyError
                     ? "コピーできませんでした"
                     : ""}
+
               </span>
 
             </div>
@@ -246,11 +264,14 @@ export default function Header() {
               className="account-menu-item"
               onClick={() => setMenuOpen(false)}
             >
+
               <Settings
                 size={18}
                 strokeWidth={1.5}
               />
+
               アカウント設定
+
             </Link>
 
             <button
@@ -258,14 +279,18 @@ export default function Header() {
               className="account-menu-item account-logout"
               onClick={handleLogout}
             >
+
               <LogOut
                 size={18}
                 strokeWidth={1.5}
               />
+
               ログアウト
+
             </button>
 
           </div>
+
         )}
 
       </div>

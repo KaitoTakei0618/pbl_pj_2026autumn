@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -40,6 +39,10 @@ interface AuthContextType {
   ) => Promise<void>;
 
   logout: () => void;
+
+  updateUser: (
+    updatedUser: User
+  ) => void;
 }
 
 
@@ -56,6 +59,7 @@ export function AuthProvider({
 }: {
   children: ReactNode;
 }) {
+
   const [user, setUser] =
     useState<User | null>(null);
 
@@ -71,10 +75,13 @@ export function AuthProvider({
 
   // ページ再読み込み時の認証状態の復元
   useEffect(() => {
+
     let cancelled = false;
 
     async function restoreAuth() {
+
       try {
+
         const savedToken = getToken();
 
         if (!savedToken) return;
@@ -88,6 +95,7 @@ export function AuthProvider({
         setUser(currentUser);
 
       } catch (err) {
+
         if (cancelled) return;
 
         setUser(null);
@@ -97,15 +105,18 @@ export function AuthProvider({
           err instanceof ApiError &&
           err.status === 401
         ) {
+
           removeToken();
 
         } else {
+
           setAuthError(
             "認証状態を確認できませんでした。"
           );
         }
 
       } finally {
+
         if (!cancelled) {
           setIsLoading(false);
         }
@@ -160,6 +171,28 @@ export function AuthProvider({
   }, []);
 
 
+  // ユーザー情報の更新
+  const updateUser = useCallback(
+    (updatedUser: User): void => {
+
+      setUser((currentUser) => {
+
+        if (
+          currentUser === null ||
+          currentUser.public_id !==
+            updatedUser.public_id
+        ) {
+          return currentUser;
+        }
+
+        return updatedUser;
+      });
+
+    },
+    []
+  );
+
+
   // Contextに渡すオブジェクトを安定化
   const contextValue =
     useMemo<AuthContextType>(
@@ -172,6 +205,7 @@ export function AuthProvider({
         authError,
         login,
         logout,
+        updateUser,
       }),
       [
         user,
@@ -180,6 +214,7 @@ export function AuthProvider({
         authError,
         login,
         logout,
+        updateUser,
       ]
     );
 
@@ -196,9 +231,11 @@ export function AuthProvider({
 
 // 各コンポーネントから認証情報を取得
 export function useAuth(): AuthContextType {
+
   const context = useContext(AuthContext);
 
   if (context === undefined) {
+
     throw new Error(
       "useAuth must be used within AuthProvider"
     );
