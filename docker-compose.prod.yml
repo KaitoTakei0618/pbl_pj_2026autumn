@@ -1,0 +1,111 @@
+services:
+
+  frontend:
+    image: omomaji-frontend:prod
+
+    restart: unless-stopped
+
+    depends_on:
+      - backend
+
+
+  backend:
+    image: omomaji-backend:prod
+
+    restart: unless-stopped
+
+    volumes:
+      - record-data:/storage
+
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/postgres
+
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
+
+      JWT_ALGORITHM: HS256
+
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+
+      RECORD_STORAGE_DIR: /storage/records
+
+      ATTACHMENT_STORAGE_DIR: /storage/attachments
+
+      AVATAR_STORAGE_DIR: /storage/avatars
+
+      CORS_ORIGINS: ${APP_ORIGIN:?APP_ORIGIN is required}
+
+      API_ROOT_PATH: /api
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    command:
+      - sh
+      - -c
+      - |
+        uv run alembic upgrade head &&
+        uv run uvicorn main:app --host 0.0.0.0 --port 8000
+
+
+  db:
+    image: postgres:17
+
+    restart: unless-stopped
+
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: postgres
+
+    command:
+      - postgres
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=20
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U postgres -d postgres
+
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  caddy:
+    image: caddy:2
+
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN is required}
+
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+    depends_on:
+      - frontend
+      - backend
+
+
+volumes:
+  db-data:
+  record-data:
+  caddy-data:
+  caddy-config:
